@@ -64,7 +64,7 @@
     $('distance').disabled=max===1;
     $('description').textContent=d===1 ? 'Explore the orbits of independent sets under toggling on a cycle.' :
       `At least ${d} zeros must separate consecutive 1s around the cycle.`;
-    $('step-key').innerHTML=`<b>${d===1?'E':d+1}</b> ${d+1} right <b>D</b> One down, one right<br>`+
+    $('step-key').innerHTML=`<b>E</b> East by <i>d</i> + 1 = ${d+1} <b>D</b> One down, one right<br>`+
       (d===1 ? '<b>S</b> Two down, one left <b>L</b> Two down, two left' :
         d===2 ? '<b>S, M, L</b> Two down and 2, 3 or 4 left, respectively.' :
         `<b>Co-steps</b> Two down. Each number gives the left shift from ${d} to ${2*d}.`);

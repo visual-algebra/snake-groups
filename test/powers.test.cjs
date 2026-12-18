@@ -17,7 +17,7 @@ test('Distance two includes all orbits, even those missing vertex 1',()=>{
   assert.throws(()=>cycle(8,5),RangeError);
   const s=analyze(cycle(13,2).orbit('0000000010000'),2);
   assert.deepEqual([s.period,s.scale,s.alpha,s.beta,s.slither.word,s.coSlither.word],
-    [45,45,2,4,'DD3D','LM']);
+    [45,45,2,4,'DDED','LM']);
 });
 
 test('Every cycle power through n=29 has all its vertices, edges and independent sets',()=>{
@@ -49,6 +49,13 @@ test('All higher-distance steps are unique, commute, preserve the two step types
       assert.ok(rows.every(row=>row<=rep && g.isIndependent(row)));
       assert.equal(rows.length,size);
       const s=analyze(rows,d);
+      let start=s.origin;
+      for(const letter of s.slither.word) {
+        const next=s.s(start);
+        assert.equal(letter,next-start===d+1 ? 'E' : 'D');
+        start=next;
+      }
+      assert.equal(start,s.origin+s.scale);
       assert.equal(s.scale*s.count,n*size*s.alpha*s.beta);
       assert.equal(gcd(s.p,s.q),s.tapePeriod);
       assert.equal(s.tapePeriod/gcd(s.tapePeriod,n),size);
@@ -108,7 +115,7 @@ test('Distance-2 reference rows, sums, and shortest slither blocks',{skip:!proce
     assert.deepEqual(g.orbit(rows[0]),rows);
     const s=analyze(rows,2);
     assert.deepEqual(s.sums,sums);
-    assert.equal(s.slither.unit,word);
+    assert.equal(s.slither.unit,word.replaceAll('3','E'));
     seen.add(rows.reduce((a,b)=>a>b?a:b));
     orbits++;
     states+=rows.length;

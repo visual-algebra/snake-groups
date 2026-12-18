@@ -639,7 +639,7 @@ body:has(#summary[open]) { overflow: hidden; }
     <p>Choose a highlight and click a 1 to trace its path. Click again to release it. At the right edge, continue on the next row. At the left edge, go back one row. Slithers and co-slithers are cyclic words read from the first 1 or the traced entry.</p>
     <div class="key" id="step-key"></div>
     <p>In the orbit summary, α counts snakes and β counts co-snakes. A slither has β steps and a co-slither has α steps.</p>
-    <p>Superscripts count repeated steps or blocks. For example, 4D²4D³ means 4DD4DDD, while (4D²)³ repeats 4DD three times. Only an exponent on the entire word gives its degree. A dot separates adjacent numeric steps. Hover over a word to see every step.</p>
+    <p>Superscripts count repeated steps or blocks. For example, ED²ED³ means EDDEDDD, while (ED²)³ repeats EDD three times. Only an exponent on the entire word gives its degree. A dot separates adjacent numeric co-steps. Hover over a word to see every step.</p>
     <p>Read across successive rows to form the ticker tape. Scales measure distances along this tape.</p>
     <h3>Measure one scale</h3>
     <p><b>Show scale</b> outlines σ consecutive entries in reading order. Tape positions begin at 1. The solid circle begins the interval. The dashed circle marks the first entry beyond it. Click any digit or use the ◀ and ▶ controls to move the start. The ← and → keys also work with the table focused.</p>
@@ -750,7 +750,7 @@ body:has(#summary[open]) { overflow: hidden; }
         }
         throw Error('Missing co-successor');
       },
-      sLetter: step => step===horizontal ? (d===1 ? 'E' : String(horizontal)) : 'D',
+      sLetter: step => step===horizontal ? 'E' : 'D',
       cLetter: step => d<=2 ? labels[2*n-step-d] : String(2*n-step)
     };
   }
@@ -780,7 +780,7 @@ body:has(#summary[open]) { overflow: hidden; }
     } while (u !== v);
 
     const scale = u - origin, alpha = co.length, beta = sl.length;
-    const slither = primitive(distance<=2 ? sl.join('') : sl);
+    const slither = primitive(sl.join(''));
     const coSlither = primitive(distance<=2 ? co.join('') : co);
     const p = scale / slither.degree, q = scale / coSlither.degree;
     return {n, period, tape, live, origin, s, c, alpha, beta, slither, coSlither, scale, p, q};
@@ -1378,7 +1378,7 @@ const OrbitSummary = (() => {
     $('distance').disabled=max===1;
     $('description').textContent=d===1 ? 'Explore the orbits of independent sets under toggling on a cycle.' :
       `At least ${d} zeros must separate consecutive 1s around the cycle.`;
-    $('step-key').innerHTML=`<b>${d===1?'E':d+1}</b> ${d+1} right <b>D</b> One down, one right<br>`+
+    $('step-key').innerHTML=`<b>E</b> East by <i>d</i> + 1 = ${d+1} <b>D</b> One down, one right<br>`+
       (d===1 ? '<b>S</b> Two down, one left <b>L</b> Two down, two left' :
         d===2 ? '<b>S, M, L</b> Two down and 2, 3 or 4 left, respectively.' :
         `<b>Co-steps</b> Two down. Each number gives the left shift from ${d} to ${2*d}.`);

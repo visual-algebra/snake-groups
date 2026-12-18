@@ -96,7 +96,7 @@
         }
         throw Error('Missing co-successor');
       },
-      sLetter: step => step===horizontal ? (d===1 ? 'E' : String(horizontal)) : 'D',
+      sLetter: step => step===horizontal ? 'E' : 'D',
       cLetter: step => d<=2 ? labels[2*n-step-d] : String(2*n-step)
     };
   }
@@ -126,7 +126,7 @@
     } while (u !== v);
 
     const scale = u - origin, alpha = co.length, beta = sl.length;
-    const slither = primitive(distance<=2 ? sl.join('') : sl);
+    const slither = primitive(sl.join(''));
     const coSlither = primitive(distance<=2 ? co.join('') : co);
     const p = scale / slither.degree, q = scale / coSlither.degree;
     return {n, period, tape, live, origin, s, c, alpha, beta, slither, coSlither, scale, p, q};

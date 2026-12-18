@@ -22,25 +22,25 @@ The **Snakes α** and **Co-snakes β** columns count the paths in the scroll. A 
 
 Select any row to open its scroll beginning with the representative. Reopen **All orbits** to return to that row in the sorted list. **Current orbit** finds it again after sorting or changing pages. Close the summary with Escape to leave the scroll unchanged.
 
-**Export CSV** saves all pages in the chosen order with the full step words. For distances of 3 or more, a space separates consecutive steps. When importing into a spreadsheet, set the representative column to text to preserve leading zeros and long binary strings.
+**Export CSV** saves all pages in the chosen order with the full step words. For distances of 3 or more, a space separates consecutive co-steps. When importing into a spreadsheet, set the representative column to text to preserve leading zeros and long binary strings.
 
 ## Cycle powers
 
 Choose **Vertices** and **Distance** in the same app. Distance 1 gives the original cycle. Distance d joins vertices separated by 1 through d edges along the shorter arc of the original cycle. The maximum distance is ⌊n/2⌋. Each vertex is toggled in order using all of its neighbors in this graph. The blue edges in the diagram show the additional adjacencies. Some short edges curve inward to clear intervening vertices.
 
-Use **Quick guide → Try the 45-row distance-2 example** to open the marked example on 13 vertices. Its first live entry gives DD3D and LM, which are cyclic shifts of 3DDD and ML.
+Use **Quick guide → Try the 45-row distance-2 example** to open the example on 13 vertices. Its first live entry gives DDED and LM, which are cyclic shifts of EDDD and ML.
 
 The generalization below uses the following step conventions. The app checks the two candidate directions for a snake and searches the indicated range for a live co-successor.
 
 | Distance | Snake | Co-snake, always 2 rows down |
 | --- | --- | --- |
 | 1 | E moves 2 right, D moves 1 down and 1 right | S moves 1 left, L moves 2 left |
-| 2 | 3 moves 3 right, D moves 1 down and 1 right | S, M, L move 2, 3, 4 left respectively |
-| d ≥ 3 | Move d + 1 right or take D | Move between d and 2d left |
+| 2 | E moves 3 right, D moves 1 down and 1 right | S, M, L move 2, 3, 4 left respectively |
+| d ≥ 3 | E moves d + 1 right, D moves 1 down and 1 right | Move between d and 2d left |
 
-For d ≥ 3 the numbers in a word give the horizontal step sizes. D still denotes the diagonal. Centered dots separate adjacent numeric steps, and JSON uses arrays to keep multi-digit distances intact.
+E always means east by d + 1 positions. Slithers use the letters E and D at every distance. For d ≥ 3 the co-slither uses numbers for left shifts. Centered dots separate adjacent numeric co-steps, and JSON uses arrays for those co-slithers to keep multi-digit distances intact.
 
-Superscripts abbreviate runs within the shortest repeating block. An outer exponent counts copies of that block. For instance, 4D²4D³ has degree 1 and (4D²)³ has degree 3. Hover over a word for the expanded sequence. The distance-2 reference records the shortest repeating slither block.
+Superscripts abbreviate runs within the shortest repeating block. An outer exponent counts copies of that block. For instance, ED²ED³ has degree 1 and (ED²)³ has degree 3. Hover over a word for the expanded sequence. The distance-2 reference records the shortest repeating slither block and uses 3 for E.
 
 Each menu representative is the largest row of its toggle orbit. Starting with a 1 is not always possible. For example, two of the five orbits for n = 8 and d = 2 have first-column sum zero.
 
