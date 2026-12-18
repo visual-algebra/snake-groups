@@ -1,6 +1,10 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
+  const define=Definitions.term;
+  document.querySelectorAll('.overlays [data-preview]').forEach(label=>{
+    label.insertAdjacentHTML('afterend',Definitions.info(label.dataset.preview));
+  });
   const { cycle, analyze, quotient, scaleWindow, primitive, mod } = SnakeMath;
   const example = '00001010000';
   const photo = '0000000010000';
@@ -181,20 +185,21 @@
     const s = scroll, q = view.q;
     $('info-title').textContent=closed?'Table properties':'Scroll properties';
     const stats = [
-      ['Scroll period '+math('<i>T</i>(𝒮)'),s.period],
-      ['Ticker tape period '+math('<i>T</i>(𝒳)'),s.tapePeriod],
-      ['Sum vector period',s.sumPeriod],
-      ['Scroll scale '+math('σ'),s.scale],
-      ['Column scale',s.scale%s.n]
+      [define('period','Scroll period '+math('<i>T</i>(𝒮)')),s.period],
+      [define('tapePeriod','Ticker tape period '+math('<i>T</i>(𝒳)')),s.tapePeriod],
+      [define('sumPeriod','Sum vector period'),s.sumPeriod],
+      [define('scale','Scroll scale '+math('σ'),`lcm(${s.p}, ${s.q}) = ${s.scale}`),s.scale],
+      [define('columnScale','Column scale',`${s.scale} mod ${s.n} = ${s.scale%s.n}`),s.scale%s.n]
     ];
-    if(closed) stats.push(['Rows in '+math(tableName()),num(view.rows)],['Live entries '+math('η'),num(q.count)]);
+    if(closed) stats.push([define('table','Rows in '+math(tableName()),`${k} × ${s.period} = ${view.rows}`),num(view.rows)],
+      [define('live','Live entries '+math('η')),num(q.count)]);
     $('stats').innerHTML=list(stats);
     const factors = closed ? q.factors.map(z).join(' × ') : 'ℤ'+(s.torsion>1?' × '+z(s.torsion):'');
     const u=generator('s'), v=generator('c');
     const rel=pow(u,s.beta)+' = '+pow(v,s.alpha);
     const term=(g,i)=>i ? pow(g,i) : '';
     const extra=closed?', '+term(u,q.relation[0])+term(v,q.relation[1])+' = 1':'';
-    $('group').innerHTML=`<h3>${closed?'Ouroboros':'Snake'} group</h3>
+    $('group').innerHTML=`<h3>${closed?define('ouroGroup','Ouroboros group'):define('snakeGroup','Snake group')}</h3>
       <div class="formula">${groupName()} ≅ ${factors}</div>
       <div class="presentation formula">⟨${u}, ${v} ∣ ${u}${v} = ${v}${u}, ${rel}${extra}⟩</div>`;
 
@@ -207,34 +212,42 @@
       const sym = co?'β':'α';
       const quotientLabel=`${groupName()} / ⟨${co?v:u}⟩ ≅ ${z(count)}`;
       const word=words[Number(co)];
+      const family=q ? (co?'coOuro':'ouro') : (co?'beta':'alpha');
+      const steps=q ? (co?'finiteCoSlither':'finiteSlither') : (co?'coSlither':'slither');
       const items=[
-        ['Count '+math(closed?sub(`<span class="over">${sym}</span>`,k):sym),count],
-        [co?'Co-slither':'Slither',`<span class="word formula" title="${wordText(word.word)}">${drawWord(word)}</span>`]
+        [define(family,'Count '+math(closed?sub(`<span class="over">${sym}</span>`,k):sym)),count],
+        [define(steps,co?'Co-slither':'Slither',wordText(word.word)),`<span class="word formula" title="${wordText(word.word)}">${drawWord(word)}</span>`]
       ];
       if(q) {
-        items.push([co?'Co-ouroboros degree':'Ouroboros degree',co?q.coDegree:q.degree],
-          ['Cycle length',num(co?q.coLength:q.length)]);
+        const degree=co?q.coDegree:q.degree, length=co?q.coLength:q.length;
+        items.push([define(co?'coOuroDegree':'ouroDegree',co?'Co-ouroboros degree':'Ouroboros degree',
+          `${co?s.beta:s.alpha} ÷ ${count} = ${degree}`),degree],
+          [define('length','Cycle length',`${q.count} ÷ ${count} = ${length}`),num(length)]);
       } else {
-        items.push([co?'Co-degree':'Degree',word.degree],
-          [co?'Co-snake scale '+math('<i>q</i>'):'Snake scale '+math('<i>p</i>'),co?s.q:s.p]);
+        const pathScale=co?s.q:s.p;
+        items.push([define(co?'coDegree':'degree',co?'Co-degree':'Degree',
+          `Block ${wordText(word.unit)}  ·  ${word.word.length} ÷ ${word.unit.length} = ${word.degree}`),word.degree],
+          [define(co?'q':'p',co?'Co-snake scale '+math('<i>q</i>'):'Snake scale '+math('<i>p</i>'),
+            `${s.scale} ÷ ${word.degree} = ${pathScale}`),pathScale]);
       }
       const motif=co?'M3 4L14 14L25 4L36 14':'M3 14L14 4L25 4L36 14';
       const points=co?[4,14,4,14]:[14,4,4,14];
       const mark=`<svg class="motif" viewBox="0 0 39 18" aria-hidden="true"><path d="${motif}"/>${points.map((y,i)=>`<circle cx="${3+i*11}" cy="${y}" r="2.75"/>`).join('')}</svg>`;
-      $(co?'cosnakes':'snakes').innerHTML=`<h2>${mark}${name}</h2>${list(items)}
-        <div class="quotient"><span>Cyclic quotient group</span>${math(quotientLabel)}</div>`;
+      $(co?'cosnakes':'snakes').innerHTML=`<h2>${mark}${define(family,name)}</h2>${list(items)}
+        <div class="quotient">${define('quotient','Cyclic quotient group')}${math(quotientLabel)}</div>`;
     }
     $('merge').hidden=!closed;
     if (q) {
-      $('merge').innerHTML=`<div class="card-head"><h2>Closing the scroll</h2>
+      $('merge').innerHTML=`<div class="card-head"><h2>${define('closing','Closing the scroll')}</h2>
         <button id="preserve" ${k===s.preserving?'disabled':''}>Smallest color-preserving table · <i>k</i> = ${s.preserving}</button></div>
         <p>${q.preserving ? 'This table preserves every path color.' : 'Some paths merge as the bottom wraps to the top.'}</p>
-        ${list([['Swallow',math(perm(q.swallow))],['Co-swallow',math(perm(q.coSwallow))]])}`;
+        ${list([[define('swallow','Swallow'),math(perm(q.swallow))],[define('coSwallow','Co-swallow'),math(perm(q.coSwallow))]])}`;
       $('preserve').onclick=()=>setAmount(s.preserving);
     }
   }
 
   function render(reset=false) {
+    Definitions.hide();
     const q=closed ? quotient(scroll,k) : null;
     if (q) scaleStart%=q.rows*scroll.n;
     const rows=scroll.period*stepCounts();
@@ -246,6 +259,7 @@
     $('open-scroll').setAttribute('aria-pressed',!closed);
     $('closed-table').setAttribute('aria-pressed',closed);
     $('amount-label').innerHTML=closed?'Frequency <i>k</i>':'Periods';
+    $('amount-label').dataset.def=closed?'table':'period';
     // A start near the end of the longest scroll can need extra periods.
     $('amount').max=Math.max(1000,stepCounts());
     $('amount').value=stepCounts();

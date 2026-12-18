@@ -8,6 +8,8 @@ Open **index.html** in a modern browser. The app works offline and requires no i
 
 ## Try the running example
 
+Hover over a dotted label or use Tab to see a definition. Click or tap to keep it open. Several definitions show the calculation for the current orbit. In **All orbits**, use the question marks beside the headings. Press Escape or tap elsewhere to dismiss a definition.
+
 1. Start with the seven rows of Figure 2. Select a row to see the occupied vertices. Click **Start here** to rotate the rows.
 2. Highlight **Snakes**, **Co-snakes** or **Both**. Click a 1 to trace its paths. The cyclic words now start at that entry. Increase **Periods** to see how the colors continue across repeated rows.
 3. Select **k-fold table** and try frequencies 1, 2, 3 and 6. The 2-fold table gives Figure 13. The 6-fold table is the first to preserve every path color.
@@ -67,7 +69,7 @@ The scroll extends by whole periods as needed. A finite table keeps its frequenc
 
 ## Development
 
-The browser loads math.js, scroll.js, orbit-summary.js and app.js directly. The dynamics and the step rules are isolated in math.js. The graph and the toggles share the edge list generated for each cycle power. Computations at higher distances are tested over this app's finite range.
+The browser loads math.js, scroll.js, definitions.js, orbit-summary.js and app.js directly. The dynamics and the step rules are isolated in math.js. The graph and the toggles share the edge list generated for each cycle power. Computations at higher distances are tested over this app's finite range.
 
 Run the math tests with Node.js and regenerate the portable edition after editing the source.
 

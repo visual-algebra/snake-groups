@@ -27,7 +27,10 @@ const OrbitSummary = (() => {
     const dialog=$('summary'), head=$('summary-head'), body=$('summary-rows'), port=$('summary-port');
     let graph, current, rows, page, key, direction, timer;
     head.innerHTML=columns.map(([field,label,full,symbol])=>
-      `<th scope="col"><button data-key="${field}" title="Sort by ${full || label}"><span>${label}${symbol?' <i class="formula">'+symbol+'</i>':''}</span><span aria-hidden="true" class="sort-arrow"></span></button></th>`
+      `<th scope="col"><div class="with-help">
+        <button data-key="${field}" ${field==='id' ? '' : 'data-preview="'+field+'"'} aria-label="Sort by ${full || label}"><span>${label}${symbol?' <i class="formula">'+symbol+'</i>':''}</span><span aria-hidden="true" class="sort-arrow"></span></button>
+        ${field==='id' ? '' : Definitions.info(field)}
+      </div></th>`
     ).join('');
 
     function markCurrent() {
@@ -72,7 +75,7 @@ const OrbitSummary = (() => {
       key=field;
       rows.sort((a,b)=>direction*compare(a[key],b[key]) || a.id-b.id);
       head.querySelector('[aria-sort]')?.removeAttribute('aria-sort');
-      head.querySelector(`[data-key="${key}"]`).parentNode.setAttribute('aria-sort',direction===1?'ascending':'descending');
+      head.querySelector(`[data-key="${key}"]`).closest('th').setAttribute('aria-sort',direction===1?'ascending':'descending');
       showPage(0);
     }
 
@@ -123,7 +126,7 @@ const OrbitSummary = (() => {
     }
 
     head.onclick=e=>{
-      const button=e.target.closest('button');
+      const button=e.target.closest('[data-key]');
       if(button) sort(button.dataset.key);
     };
     body.onclick=e=>{

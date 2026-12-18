@@ -6,9 +6,11 @@
   <meta name="theme-color" content="#f6f6ef">
   <meta name="description" content="Explore toggling independent sets on cycles and their powers. Compare orbits, trace snakes and co-snakes, and close a scroll into a k-fold table.">
   <title>Snakes and ouroboroi · Visual Algebra</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23214f40'/%3E%3Cg stroke='%23dae5c7' fill='none'%3E%3Ccircle cx='11' cy='16' r='10'/%3E%3Ccircle cx='21' cy='16' r='10'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2' fill='%23f4e1a4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script defer src="math.js"></script>
   <script defer src="scroll.js"></script>
+  <script defer src="definitions.js"></script>
   <script defer src="orbit-summary.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -61,11 +63,11 @@
         <div class="select"><select id="vertices"></select><svg class="small"><use href="#down"/></svg></div>
       </div>
       <div class="field distance-field">
-        <label for="distance">Distance <i>d</i></label>
-        <div class="select"><select id="distance" title="Minimum number of zeros between consecutive 1s around the cycle"></select><svg class="small"><use href="#down"/></svg></div>
+        <button class="term" data-def="distance" id="distance-label">Distance <i>d</i></button>
+        <div class="select"><select id="distance" aria-labelledby="distance-label"></select><svg class="small"><use href="#down"/></svg></div>
       </div>
       <div class="field rep-field">
-        <div class="field-label"><label id="orbit-label">Orbit representative</label><span id="rank"></span></div>
+        <div class="field-label"><button class="term" data-def="rep" id="orbit-label">Orbit representative</button><span id="rank"></span></div>
         <div class="orbit-nav">
           <button class="square" id="orbit-prev" title="Previous orbit" aria-label="Previous orbit"><svg><use href="#prev"/></svg></button>
           <div class="anchor">
@@ -89,10 +91,10 @@
         </div>
       </div>
       <div class="field count-field">
-        <label id="amount-label" for="amount">Periods</label>
+        <button class="term" id="amount-label" data-def="period">Periods</button>
         <div class="stepper">
           <button id="fewer" aria-label="Decrease">−</button>
-          <input type="number" id="amount" value="1" min="1" max="1000" inputmode="numeric" required>
+          <input type="number" id="amount" aria-labelledby="amount-label" value="1" min="1" max="1000" inputmode="numeric" required>
           <button id="more" aria-label="Increase">+</button>
         </div>
       </div>
@@ -118,8 +120,8 @@
           </div>
         </div>
         <div class="overlays">
-          <label><input id="show-scale" type="checkbox" aria-controls="scale-tools">Show scale <span class="formula" id="scale-size"></span></label>
-          <label><input id="show-fibers" type="checkbox">Show fibers <span id="fiber-count"></span></label>
+          <div class="with-help"><label data-preview="scale"><input id="show-scale" type="checkbox" aria-controls="scale-tools">Show scale <span class="formula" id="scale-size"></span></label></div>
+          <div class="with-help"><label data-preview="fibers"><input id="show-fibers" type="checkbox">Show fibers <span id="fiber-count"></span></label></div>
           <div id="scale-tools" hidden>
             <div class="row-nav">
               <button id="scale-prev" aria-label="Shift scale left one entry" title="Previous entry"><svg><use href="#prev"/></svg></button>
@@ -201,6 +203,7 @@
 
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="card-head"><h2 id="guide-title">Quick guide</h2><button class="square" id="close-guide" aria-label="Close guide">×</button></div>
+    <p>Hover over a dotted term or focus it with Tab for a definition. Click or tap to keep it open. Tap elsewhere or press Escape to dismiss it. In <b>All orbits</b>, use the question marks beside the headings.</p>
     <h3>Follow an orbit</h3>
     <p>Distance <i>d</i> joins any two vertices at most <i>d</i> steps apart around the cycle. There must be at least <i>d</i> zeros between consecutive 1s, including across the ends. The largest available distance joins every pair of vertices.</p>
     <button id="photo-example">Try the 45-row distance-2 example</button>

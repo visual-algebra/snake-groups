@@ -427,3 +427,80 @@ body:has(#summary[open]) { overflow: hidden; }
   #summary-title { font-size: 22px; }
   #summary-count { margin: 0; }
 }
+
+/* Definitions are available without changing the current selection. */
+button.term {
+  display: inline;
+  justify-self: start;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  white-space: normal;
+  color: inherit;
+  background: transparent;
+  text-decoration: underline dotted #94a89b 1px;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.field>button.term { color: #394f45; font-size: 13px; font-weight: 600; }
+button.term:hover, button.term[aria-describedby] {
+  background: transparent;
+  color: #07644a;
+  text-decoration-color: currentColor;
+}
+.with-help { display: flex; align-items: center; }
+button.def-info, #summary thead .def-info {
+  flex: none;
+  padding: 0;
+  background: transparent;
+  color: #5c7468;
+  width: 23px;
+  min-height: 26px;
+  border: 0;
+  cursor: help;
+}
+button.def-info svg { width: 15px; height: 15px; stroke-width: 1.6; }
+button.def-info:is(:hover,[aria-describedby]), #summary thead .def-info[aria-describedby] {
+  color: #134633;
+  background: #dae9dd;
+  border-radius: 5px;
+}
+#summary thead .with-help { justify-content: center; padding: 0 3px; }
+#summary thead [data-key] { padding: 5px 0 5px 3px; gap: 3px; }
+#summary thead [data-key] span:first-child { white-space: normal; }
+#summary thead [data-key] span:has(i) { min-width: 59px; }
+#summary thead .def-info { width: 20px; min-height: 32px; }
+#summary thead .def-info svg { width: 14px; height: 14px; }
+#summary thead th:not([aria-sort]) .sort-arrow { display: none; }
+#summary thead [data-key=rep] { padding-left: 6px; }
+#summary thead th:first-child .sort-arrow { display: inline; }
+#definition {
+  position: fixed;
+  z-index: 30;
+  width: min(310px,100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  padding: 14px 16px;
+  background: #173e33;
+  border: 1px solid #3d6759;
+  box-shadow: 0 6px 20px #122d2640;
+  border-radius: 10px;
+  color: #f4f7f3;
+  font: 14px/1.48 var(--sans);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#definition strong { display: block; font: 600 20px/1.2 var(--serif); margin-bottom: 6px; }
+#definition div + div {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid #ffffff40;
+  font: 17px/1.3 Georgia,serif;
+  color: #ffedbb;
+}
+@media(max-width:580px) {
+  .field>button.term { font-size: 12px; }
+  .overlays { column-gap: 7px; }
+}

@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f6f6ef">
   <meta name="description" content="Explore toggling independent sets on cycles and their powers. Compare orbits, trace snakes and co-snakes, and close a scroll into a k-fold table.">
   <title>Snakes and ouroboroi · Visual Algebra</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23214f40'/%3E%3Cg stroke='%23dae5c7' fill='none'%3E%3Ccircle cx='11' cy='16' r='10'/%3E%3Ccircle cx='21' cy='16' r='10'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2' fill='%23f4e1a4'/%3E%3C/svg%3E">
   <style>
 :root {
   color-scheme: light;
@@ -436,6 +437,83 @@ body:has(#summary[open]) { overflow: hidden; }
   #summary-title { font-size: 22px; }
   #summary-count { margin: 0; }
 }
+
+/* Definitions are available without changing the current selection. */
+button.term {
+  display: inline;
+  justify-self: start;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  white-space: normal;
+  color: inherit;
+  background: transparent;
+  text-decoration: underline dotted #94a89b 1px;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.field>button.term { color: #394f45; font-size: 13px; font-weight: 600; }
+button.term:hover, button.term[aria-describedby] {
+  background: transparent;
+  color: #07644a;
+  text-decoration-color: currentColor;
+}
+.with-help { display: flex; align-items: center; }
+button.def-info, #summary thead .def-info {
+  flex: none;
+  padding: 0;
+  background: transparent;
+  color: #5c7468;
+  width: 23px;
+  min-height: 26px;
+  border: 0;
+  cursor: help;
+}
+button.def-info svg { width: 15px; height: 15px; stroke-width: 1.6; }
+button.def-info:is(:hover,[aria-describedby]), #summary thead .def-info[aria-describedby] {
+  color: #134633;
+  background: #dae9dd;
+  border-radius: 5px;
+}
+#summary thead .with-help { justify-content: center; padding: 0 3px; }
+#summary thead [data-key] { padding: 5px 0 5px 3px; gap: 3px; }
+#summary thead [data-key] span:first-child { white-space: normal; }
+#summary thead [data-key] span:has(i) { min-width: 59px; }
+#summary thead .def-info { width: 20px; min-height: 32px; }
+#summary thead .def-info svg { width: 14px; height: 14px; }
+#summary thead th:not([aria-sort]) .sort-arrow { display: none; }
+#summary thead [data-key=rep] { padding-left: 6px; }
+#summary thead th:first-child .sort-arrow { display: inline; }
+#definition {
+  position: fixed;
+  z-index: 30;
+  width: min(310px,100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  padding: 14px 16px;
+  background: #173e33;
+  border: 1px solid #3d6759;
+  box-shadow: 0 6px 20px #122d2640;
+  border-radius: 10px;
+  color: #f4f7f3;
+  font: 14px/1.48 var(--sans);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#definition strong { display: block; font: 600 20px/1.2 var(--serif); margin-bottom: 6px; }
+#definition div + div {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid #ffffff40;
+  font: 17px/1.3 Georgia,serif;
+  color: #ffedbb;
+}
+@media(max-width:580px) {
+  .field>button.term { font-size: 12px; }
+  .overlays { column-gap: 7px; }
+}
 </style>
 </head>
 <body>
@@ -487,11 +565,11 @@ body:has(#summary[open]) { overflow: hidden; }
         <div class="select"><select id="vertices"></select><svg class="small"><use href="#down"/></svg></div>
       </div>
       <div class="field distance-field">
-        <label for="distance">Distance <i>d</i></label>
-        <div class="select"><select id="distance" title="Minimum number of zeros between consecutive 1s around the cycle"></select><svg class="small"><use href="#down"/></svg></div>
+        <button class="term" data-def="distance" id="distance-label">Distance <i>d</i></button>
+        <div class="select"><select id="distance" aria-labelledby="distance-label"></select><svg class="small"><use href="#down"/></svg></div>
       </div>
       <div class="field rep-field">
-        <div class="field-label"><label id="orbit-label">Orbit representative</label><span id="rank"></span></div>
+        <div class="field-label"><button class="term" data-def="rep" id="orbit-label">Orbit representative</button><span id="rank"></span></div>
         <div class="orbit-nav">
           <button class="square" id="orbit-prev" title="Previous orbit" aria-label="Previous orbit"><svg><use href="#prev"/></svg></button>
           <div class="anchor">
@@ -515,10 +593,10 @@ body:has(#summary[open]) { overflow: hidden; }
         </div>
       </div>
       <div class="field count-field">
-        <label id="amount-label" for="amount">Periods</label>
+        <button class="term" id="amount-label" data-def="period">Periods</button>
         <div class="stepper">
           <button id="fewer" aria-label="Decrease">−</button>
-          <input type="number" id="amount" value="1" min="1" max="1000" inputmode="numeric" required>
+          <input type="number" id="amount" aria-labelledby="amount-label" value="1" min="1" max="1000" inputmode="numeric" required>
           <button id="more" aria-label="Increase">+</button>
         </div>
       </div>
@@ -544,8 +622,8 @@ body:has(#summary[open]) { overflow: hidden; }
           </div>
         </div>
         <div class="overlays">
-          <label><input id="show-scale" type="checkbox" aria-controls="scale-tools">Show scale <span class="formula" id="scale-size"></span></label>
-          <label><input id="show-fibers" type="checkbox">Show fibers <span id="fiber-count"></span></label>
+          <div class="with-help"><label data-preview="scale"><input id="show-scale" type="checkbox" aria-controls="scale-tools">Show scale <span class="formula" id="scale-size"></span></label></div>
+          <div class="with-help"><label data-preview="fibers"><input id="show-fibers" type="checkbox">Show fibers <span id="fiber-count"></span></label></div>
           <div id="scale-tools" hidden>
             <div class="row-nav">
               <button id="scale-prev" aria-label="Shift scale left one entry" title="Previous entry"><svg><use href="#prev"/></svg></button>
@@ -627,6 +705,7 @@ body:has(#summary[open]) { overflow: hidden; }
 
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="card-head"><h2 id="guide-title">Quick guide</h2><button class="square" id="close-guide" aria-label="Close guide">×</button></div>
+    <p>Hover over a dotted term or focus it with Tab for a definition. Click or tap to keep it open. Tap elsewhere or press Escape to dismiss it. In <b>All orbits</b>, use the question marks beside the headings.</p>
     <h3>Follow an orbit</h3>
     <p>Distance <i>d</i> joins any two vertices at most <i>d</i> steps apart around the cycle. There must be at least <i>d</i> zeros between consecutive 1s, including across the ends. The largest available distance joins every pair of vertices.</p>
     <button id="photo-example">Try the 45-row distance-2 example</button>
@@ -1153,6 +1232,139 @@ body:has(#summary[open]) { overflow: hidden; }
 })(globalThis);
 </script>
 <script>
+// Keep terms shared by the scroll, finite table, and orbit catalogue together.
+const Definitions = (() => {
+  'use strict';
+  const terms = {
+    rep: ['Orbit representative', 'An orbit consists of all the rows reached by successive toggle sweeps. The menu names it by its lexicographically largest row. You can start the scroll at any row.'],
+    distance: ['Distance d', 'Join vertices up to d steps apart around the cycle. At least d zeros must separate successive 1s, including across the ends of a row.'],
+    period: ['Scroll period', 'The smallest positive number of full toggle sweeps that returns a row to itself. This is the number of distinct rows in the orbit.'],
+    tapePeriod: ['Ticker tape period', 'Read the rows end to end, from left to right. The period is the shortest positive shift in individual entries that leaves this infinite string unchanged.'],
+    sumPeriod: ['Sum vector period', 'Count the 1s in each column over one period. The shortest cyclic shift that preserves this list of sums is its period, measured in columns.'],
+    scale: ['Scroll scale σ', 'The smallest positive shift along the tape that keeps each 1 on both its original snake and its original co-snake. It equals lcm(p, q).'],
+    columnScale: ['Column scale', 'The shift in column number after traveling one scroll scale along the tape. Reduce σ modulo the number of vertices n.'],
+    fibers: ['Fibers', 'Two 1s belong to the same fiber if they lie on the same snake and the same co-snake. On a finite table, colors use the intersection of the two closed paths.'],
+    alpha: ['Snakes · α', 'Follow the successor from each 1, moving east by d + 1 or diagonally down and right by one. Each path is a snake. Their number α is the length of the co-slither.'],
+    beta: ['Co-snakes · β', 'Follow the co-successor from each 1, moving two rows down and between d and 2d columns left. Each path is a co-snake. Their number β is the length of the slither.'],
+    slither: ['Slither', 'Start at a 1 and take β successor steps along its snake, returning to the original co-snake. Record E for east by d + 1 and D for one down and one right.'],
+    coSlither: ['Co-slither', 'Follow a co-snake for α steps until it meets the starting snake again. Record each left shift in order. The Quick guide lists the step symbols for this distance.'],
+    degree: ['Degree', 'The number of times the shortest repeating block occurs in the slither. Divide the full length β by the block length. For example, (ED)³ has degree 3.'],
+    coDegree: ['Co-degree', 'The number of times the shortest repeating block occurs in the co-slither. Divide the full length α by the block length. For example, S² has co-degree 2.'],
+    p: ['Snake scale p', 'The number of tape positions advanced while following one copy of the shortest repeating block of the slither. Multiply by the degree to get σ.'],
+    q: ['Co-snake scale q', 'The number of tape positions advanced while following one copy of the shortest repeating block of the co-slither. Multiply by the co-degree to get σ.'],
+    snakeGroup: ['Snake group', 'The group generated by the successor s and co-successor c acting on the 1s of the scroll. The two moves commute. Taking β successor steps has the same effect as taking α co-successor steps.'],
+    quotient: ['Cyclic quotient group', 'Identify 1s related by powers of one generator. Each class is a path of that family. The other generator cycles through the classes, so the group order is the path count.'],
+    table: ['k-fold table', 'Take k consecutive periods of the scroll and join the bottom to the top. This closes the paths and can merge several snakes or co-snakes into one.'],
+    live: ['Live entries η', 'The total number of 1s in the k-fold table. It equals the sum of the column sums.'],
+    ouroGroup: ['Ouroboros group', 'The group generated by the two commuting moves after wrapping the table. On this finite set each group element sends a chosen 1 to a different live entry.'],
+    ouro: ['Ouroboroi', 'An ouroboros is a cycle of the successor in the closed table. Its 1s come from one or more snakes in the infinite scroll.'],
+    coOuro: ['Co-ouroboroi', 'A co-ouroboros is a cycle of the co-successor in the closed table. Its 1s come from one or more co-snakes in the infinite scroll.'],
+    finiteSlither: ['Slither of the table', 'Record successor steps along an ouroboros until you first return to the starting co-ouroboros. The word length equals the number of co-ouroboroi.'],
+    finiteCoSlither: ['Co-slither of the table', 'Record co-successor steps until you first return to the starting ouroboros. The word length equals the number of ouroboroi.'],
+    ouroDegree: ['Ouroboros degree', 'The number of scroll snakes that merge into each ouroboros. Divide α by the number of ouroboroi in this table.'],
+    coOuroDegree: ['Co-ouroboros degree', 'The number of scroll co-snakes that merge into each co-ouroboros. Divide β by the number of co-ouroboroi in this table.'],
+    length: ['Cycle length', 'The number of steps along one closed path until you return to the exact starting 1. Divide the total live entries by the number of paths in that family.'],
+    closing: ['Closing the scroll', 'A color-preserving table keeps all snakes distinct and all co-snakes distinct. Its smallest frequency is the first k for which the table contains a whole number of scroll scales.'],
+    swallow: ['Swallow', 'When a snake crosses the bottom of the table, which snake does it continue along at the top? This permutation records the connections. Each cycle gives one ouroboros.'],
+    coSwallow: ['Co-swallow', 'When a co-snake crosses the bottom, this permutation gives the co-snake it continues along at the top. Each cycle gives one co-ouroboros.']
+  };
+
+  function term(key,label,example='') {
+    return `<button type="button" class="term" data-def="${key}" data-example="${example}">${label}</button>`;
+  }
+  function info(key) {
+    return `<button type="button" class="def-info" data-def="${key}" aria-label="Define ${terms[key][0]}"><svg aria-hidden="true"><use href="#question"/></svg></button>`;
+  }
+
+  const box=document.createElement('div');
+  box.id='definition';
+  box.setAttribute('role','tooltip');
+  box.hidden=true;
+  let anchor, pinned=false, delay;
+
+  function hide() {
+    clearTimeout(delay);
+    anchor?.removeAttribute('aria-describedby');
+    anchor=null;
+    pinned=false;
+    box.hidden=true;
+  }
+
+  function show(button, pin=false) {
+    hide();
+    if(!button.isConnected) return;
+    anchor=button;
+    pinned=pin;
+    const [name,definition]=terms[button.dataset.def || button.dataset.preview];
+    box.replaceChildren();
+    for(const [tag,text] of [['strong',name],['div',definition],['div',button.dataset.example]]) {
+      if(!text) continue;
+      const part=document.createElement(tag);
+      part.textContent=text;
+      box.append(part);
+    }
+    // The modal summary is in the browser's top layer.
+    (button.closest('dialog') || document.body).append(box);
+    button.setAttribute('aria-describedby',box.id);
+    box.hidden=false;
+    const rect=button.getBoundingClientRect();
+    const width=box.offsetWidth, height=box.offsetHeight;
+    const below=rect.bottom+8;
+    const top=below+height<=innerHeight-8 ? below : rect.top-height-8;
+    box.style.top=Math.max(8,Math.min(top,innerHeight-height-8))+'px';
+    box.style.left=Math.max(8,Math.min(rect.left+(rect.width-width)/2,innerWidth-width-8))+'px';
+  }
+
+  const target=el=>el?.closest?.('[data-def],[data-preview]');
+  document.addEventListener('pointerover',e=>{
+    if(e.pointerType==='touch' || pinned) return;
+    if(box.contains(e.target)) return clearTimeout(delay);
+    const b=target(e.target);
+    if(!b || b===target(e.relatedTarget)) return;
+    clearTimeout(delay);
+    delay=setTimeout(()=>{ if(b.matches(':hover')) show(b); },250);
+  });
+  document.addEventListener('pointerout',e=>{
+    if(pinned || e.pointerType==='touch') return;
+    const b=target(e.target);
+    if(!b && !box.contains(e.target)) return;
+    if(box.contains(e.relatedTarget) || (b && target(e.relatedTarget)===b)) return;
+    clearTimeout(delay);
+    delay=setTimeout(hide,150);
+  });
+  document.addEventListener('focusin',e=>{
+    const b=target(e.target);
+    if(b?.dataset.def && b.matches(':focus-visible')) {
+      clearTimeout(delay);
+      delay=setTimeout(()=>{ if(document.activeElement===b) show(b); },40);
+    }
+    else if(b!==anchor) hide();
+  });
+  document.addEventListener('focusout',e=>{ if(e.target===anchor) hide(); });
+  document.addEventListener('pointerdown',e=>{
+    if(!box.contains(e.target) && target(e.target)!==anchor) hide();
+  });
+  document.addEventListener('click',e=>{
+    const b=target(e.target);
+    if(b?.dataset.def) {
+      if(b===anchor && pinned) hide();
+      else show(b,true);
+    } else if(!box.contains(e.target)) hide();
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && anchor) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      hide();
+    }
+  },true);
+  window.addEventListener('resize',hide);
+  document.addEventListener('scroll',e=>{ if(anchor && e.target!==box) hide(); },true);
+  document.addEventListener('close',hide,true);
+  return {term,info,hide};
+})();
+</script>
+<script>
 const OrbitSummary = (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -1182,7 +1394,10 @@ const OrbitSummary = (() => {
     const dialog=$('summary'), head=$('summary-head'), body=$('summary-rows'), port=$('summary-port');
     let graph, current, rows, page, key, direction, timer;
     head.innerHTML=columns.map(([field,label,full,symbol])=>
-      `<th scope="col"><button data-key="${field}" title="Sort by ${full || label}"><span>${label}${symbol?' <i class="formula">'+symbol+'</i>':''}</span><span aria-hidden="true" class="sort-arrow"></span></button></th>`
+      `<th scope="col"><div class="with-help">
+        <button data-key="${field}" ${field==='id' ? '' : 'data-preview="'+field+'"'} aria-label="Sort by ${full || label}"><span>${label}${symbol?' <i class="formula">'+symbol+'</i>':''}</span><span aria-hidden="true" class="sort-arrow"></span></button>
+        ${field==='id' ? '' : Definitions.info(field)}
+      </div></th>`
     ).join('');
 
     function markCurrent() {
@@ -1227,7 +1442,7 @@ const OrbitSummary = (() => {
       key=field;
       rows.sort((a,b)=>direction*compare(a[key],b[key]) || a.id-b.id);
       head.querySelector('[aria-sort]')?.removeAttribute('aria-sort');
-      head.querySelector(`[data-key="${key}"]`).parentNode.setAttribute('aria-sort',direction===1?'ascending':'descending');
+      head.querySelector(`[data-key="${key}"]`).closest('th').setAttribute('aria-sort',direction===1?'ascending':'descending');
       showPage(0);
     }
 
@@ -1278,7 +1493,7 @@ const OrbitSummary = (() => {
     }
 
     head.onclick=e=>{
-      const button=e.target.closest('button');
+      const button=e.target.closest('[data-key]');
       if(button) sort(button.dataset.key);
     };
     body.onclick=e=>{
@@ -1315,6 +1530,10 @@ const OrbitSummary = (() => {
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
+  const define=Definitions.term;
+  document.querySelectorAll('.overlays [data-preview]').forEach(label=>{
+    label.insertAdjacentHTML('afterend',Definitions.info(label.dataset.preview));
+  });
   const { cycle, analyze, quotient, scaleWindow, primitive, mod } = SnakeMath;
   const example = '00001010000';
   const photo = '0000000010000';
@@ -1495,20 +1714,21 @@ const OrbitSummary = (() => {
     const s = scroll, q = view.q;
     $('info-title').textContent=closed?'Table properties':'Scroll properties';
     const stats = [
-      ['Scroll period '+math('<i>T</i>(𝒮)'),s.period],
-      ['Ticker tape period '+math('<i>T</i>(𝒳)'),s.tapePeriod],
-      ['Sum vector period',s.sumPeriod],
-      ['Scroll scale '+math('σ'),s.scale],
-      ['Column scale',s.scale%s.n]
+      [define('period','Scroll period '+math('<i>T</i>(𝒮)')),s.period],
+      [define('tapePeriod','Ticker tape period '+math('<i>T</i>(𝒳)')),s.tapePeriod],
+      [define('sumPeriod','Sum vector period'),s.sumPeriod],
+      [define('scale','Scroll scale '+math('σ'),`lcm(${s.p}, ${s.q}) = ${s.scale}`),s.scale],
+      [define('columnScale','Column scale',`${s.scale} mod ${s.n} = ${s.scale%s.n}`),s.scale%s.n]
     ];
-    if(closed) stats.push(['Rows in '+math(tableName()),num(view.rows)],['Live entries '+math('η'),num(q.count)]);
+    if(closed) stats.push([define('table','Rows in '+math(tableName()),`${k} × ${s.period} = ${view.rows}`),num(view.rows)],
+      [define('live','Live entries '+math('η')),num(q.count)]);
     $('stats').innerHTML=list(stats);
     const factors = closed ? q.factors.map(z).join(' × ') : 'ℤ'+(s.torsion>1?' × '+z(s.torsion):'');
     const u=generator('s'), v=generator('c');
     const rel=pow(u,s.beta)+' = '+pow(v,s.alpha);
     const term=(g,i)=>i ? pow(g,i) : '';
     const extra=closed?', '+term(u,q.relation[0])+term(v,q.relation[1])+' = 1':'';
-    $('group').innerHTML=`<h3>${closed?'Ouroboros':'Snake'} group</h3>
+    $('group').innerHTML=`<h3>${closed?define('ouroGroup','Ouroboros group'):define('snakeGroup','Snake group')}</h3>
       <div class="formula">${groupName()} ≅ ${factors}</div>
       <div class="presentation formula">⟨${u}, ${v} ∣ ${u}${v} = ${v}${u}, ${rel}${extra}⟩</div>`;
 
@@ -1521,34 +1741,42 @@ const OrbitSummary = (() => {
       const sym = co?'β':'α';
       const quotientLabel=`${groupName()} / ⟨${co?v:u}⟩ ≅ ${z(count)}`;
       const word=words[Number(co)];
+      const family=q ? (co?'coOuro':'ouro') : (co?'beta':'alpha');
+      const steps=q ? (co?'finiteCoSlither':'finiteSlither') : (co?'coSlither':'slither');
       const items=[
-        ['Count '+math(closed?sub(`<span class="over">${sym}</span>`,k):sym),count],
-        [co?'Co-slither':'Slither',`<span class="word formula" title="${wordText(word.word)}">${drawWord(word)}</span>`]
+        [define(family,'Count '+math(closed?sub(`<span class="over">${sym}</span>`,k):sym)),count],
+        [define(steps,co?'Co-slither':'Slither',wordText(word.word)),`<span class="word formula" title="${wordText(word.word)}">${drawWord(word)}</span>`]
       ];
       if(q) {
-        items.push([co?'Co-ouroboros degree':'Ouroboros degree',co?q.coDegree:q.degree],
-          ['Cycle length',num(co?q.coLength:q.length)]);
+        const degree=co?q.coDegree:q.degree, length=co?q.coLength:q.length;
+        items.push([define(co?'coOuroDegree':'ouroDegree',co?'Co-ouroboros degree':'Ouroboros degree',
+          `${co?s.beta:s.alpha} ÷ ${count} = ${degree}`),degree],
+          [define('length','Cycle length',`${q.count} ÷ ${count} = ${length}`),num(length)]);
       } else {
-        items.push([co?'Co-degree':'Degree',word.degree],
-          [co?'Co-snake scale '+math('<i>q</i>'):'Snake scale '+math('<i>p</i>'),co?s.q:s.p]);
+        const pathScale=co?s.q:s.p;
+        items.push([define(co?'coDegree':'degree',co?'Co-degree':'Degree',
+          `Block ${wordText(word.unit)}  ·  ${word.word.length} ÷ ${word.unit.length} = ${word.degree}`),word.degree],
+          [define(co?'q':'p',co?'Co-snake scale '+math('<i>q</i>'):'Snake scale '+math('<i>p</i>'),
+            `${s.scale} ÷ ${word.degree} = ${pathScale}`),pathScale]);
       }
       const motif=co?'M3 4L14 14L25 4L36 14':'M3 14L14 4L25 4L36 14';
       const points=co?[4,14,4,14]:[14,4,4,14];
       const mark=`<svg class="motif" viewBox="0 0 39 18" aria-hidden="true"><path d="${motif}"/>${points.map((y,i)=>`<circle cx="${3+i*11}" cy="${y}" r="2.75"/>`).join('')}</svg>`;
-      $(co?'cosnakes':'snakes').innerHTML=`<h2>${mark}${name}</h2>${list(items)}
-        <div class="quotient"><span>Cyclic quotient group</span>${math(quotientLabel)}</div>`;
+      $(co?'cosnakes':'snakes').innerHTML=`<h2>${mark}${define(family,name)}</h2>${list(items)}
+        <div class="quotient">${define('quotient','Cyclic quotient group')}${math(quotientLabel)}</div>`;
     }
     $('merge').hidden=!closed;
     if (q) {
-      $('merge').innerHTML=`<div class="card-head"><h2>Closing the scroll</h2>
+      $('merge').innerHTML=`<div class="card-head"><h2>${define('closing','Closing the scroll')}</h2>
         <button id="preserve" ${k===s.preserving?'disabled':''}>Smallest color-preserving table · <i>k</i> = ${s.preserving}</button></div>
         <p>${q.preserving ? 'This table preserves every path color.' : 'Some paths merge as the bottom wraps to the top.'}</p>
-        ${list([['Swallow',math(perm(q.swallow))],['Co-swallow',math(perm(q.coSwallow))]])}`;
+        ${list([[define('swallow','Swallow'),math(perm(q.swallow))],[define('coSwallow','Co-swallow'),math(perm(q.coSwallow))]])}`;
       $('preserve').onclick=()=>setAmount(s.preserving);
     }
   }
 
   function render(reset=false) {
+    Definitions.hide();
     const q=closed ? quotient(scroll,k) : null;
     if (q) scaleStart%=q.rows*scroll.n;
     const rows=scroll.period*stepCounts();
@@ -1560,6 +1788,7 @@ const OrbitSummary = (() => {
     $('open-scroll').setAttribute('aria-pressed',!closed);
     $('closed-table').setAttribute('aria-pressed',closed);
     $('amount-label').innerHTML=closed?'Frequency <i>k</i>':'Periods';
+    $('amount-label').dataset.def=closed?'table':'period';
     // A start near the end of the longest scroll can need extra periods.
     $('amount').max=Math.max(1000,stepCounts());
     $('amount').value=stepCounts();
