@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f6ef">
+  <meta name="description" content="Explore toggling independent sets on cycles and their powers. Compare orbits, trace snakes and co-snakes, and close a scroll into a k-fold table.">
+  <title>Snakes and ouroboroi · Visual Algebra</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="math.js"></script>
+  <script defer src="scroll.js"></script>
+  <script defer src="orbit-summary.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.7 10a8.6 8.6 0 1 1 1.8 8"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="table-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M10 9v11"/></symbol>
+    <symbol id="paper" viewBox="0 0 24 24"><path d="M4 3h10l5 5v13H4zM14 3v6h5M8 12h7M8 16h6"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8c-.8.3-1 .9-1 2M12 17h.01"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M5 4h14M12 21V8m-5 5 5-5 5 5"/></symbol>
+  </svg>
+  <header>
+    <div class="bar wrap">
+      <div class="brand"><span aria-hidden="true"><i></i><i></i></span>Visual Algebra</div>
+      <nav>
+        <a href="https://arxiv.org/pdf/2305.07627" target="_blank" rel="noopener"><svg><use href="#paper"/></svg>Paper ↗</a>
+        <button class="quiet" id="help"><svg><use href="#question"/></svg>Quick guide</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Snakes and ouroboroi</h1>
+        <p id="description">Explore the orbits of independent sets under toggling on a cycle.</p>
+      </div>
+      <div class="actions">
+        <button class="quiet" id="reset-fig"><svg><use href="#reset"/></svg>Reset to Figure 2</button>
+        <button id="all-orbits" aria-haspopup="dialog" aria-controls="summary"><svg><use href="#table-icon"/></svg>All orbits</button>
+        <div class="anchor">
+          <button class="primary" id="save-btn" aria-expanded="false" aria-controls="exports"><svg><use href="#save"/></svg>Export<svg class="small"><use href="#down"/></svg></button>
+          <div class="popover" id="exports" hidden>
+            <button id="svg-download">Table as SVG</button>
+            <button id="csv-download">Rows as CSV</button>
+            <button id="data-download">Orbit data as JSON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="chooser panel" aria-label="Orbit and display controls">
+      <div class="field n-field">
+        <label for="vertices">Vertices <i>n</i></label>
+        <div class="select"><select id="vertices"></select><svg class="small"><use href="#down"/></svg></div>
+      </div>
+      <div class="field distance-field">
+        <label for="distance">Distance <i>d</i></label>
+        <div class="select"><select id="distance" title="Minimum number of zeros between consecutive 1s around the cycle"></select><svg class="small"><use href="#down"/></svg></div>
+      </div>
+      <div class="field rep-field">
+        <div class="field-label"><label id="orbit-label">Orbit representative</label><span id="rank"></span></div>
+        <div class="orbit-nav">
+          <button class="square" id="orbit-prev" title="Previous orbit" aria-label="Previous orbit"><svg><use href="#prev"/></svg></button>
+          <div class="anchor">
+            <button id="orbit" aria-labelledby="orbit-label current" aria-haspopup="dialog" aria-expanded="false" aria-controls="picker">
+              <span id="current"></span><svg class="small"><use href="#down"/></svg>
+            </button>
+            <div class="popover" id="picker" role="dialog" aria-label="Select an orbit" hidden>
+              <input type="search" id="search" autocomplete="off" spellcheck="false" placeholder="Search or paste an independent set" role="combobox" aria-label="Search or paste an independent set" aria-controls="options" aria-expanded="true" aria-autocomplete="list">
+              <div id="feedback" role="status"></div>
+              <div id="options" role="listbox" aria-label="Orbits"></div>
+            </div>
+          </div>
+          <button class="square" id="orbit-next" title="Next orbit" aria-label="Next orbit"><svg><use href="#next"/></svg></button>
+        </div>
+      </div>
+      <div class="field mode-field">
+        <span id="view-label">View</span>
+        <div class="segments" role="group" aria-labelledby="view-label">
+          <button id="open-scroll" aria-pressed="true">Scroll</button>
+          <button id="closed-table" aria-pressed="false"><span><i>k</i>-fold table</span></button>
+        </div>
+      </div>
+      <div class="field count-field">
+        <label id="amount-label" for="amount">Periods</label>
+        <div class="stepper">
+          <button id="fewer" aria-label="Decrease">−</button>
+          <input type="number" id="amount" value="1" min="1" max="1000" inputmode="numeric" required>
+          <button id="more" aria-label="Increase">+</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel board" id="board" aria-label="Orbit visualization">
+        <div class="toolbar">
+          <fieldset>
+            <legend>Highlight</legend>
+            <label><input type="radio" name="highlight" value="none" checked>Neither</label>
+            <label><input type="radio" name="highlight" value="s"><span id="label-s">Snakes</span></label>
+            <label><input type="radio" name="highlight" value="c"><span id="label-c">Co-snakes</span></label>
+            <label><input type="radio" name="highlight" value="both">Both</label>
+          </fieldset>
+          <div class="tools">
+            <div class="zoom">
+              <button id="smaller" title="Zoom out" aria-label="Zoom out">−</button>
+              <button id="normal" title="Reset zoom">100%</button>
+              <button id="bigger" title="Zoom in" aria-label="Zoom in">+</button>
+            </div>
+            <button class="square" id="focus" title="Expand table" aria-label="Expand table" aria-pressed="false"><svg><use href="#expand"/></svg></button>
+          </div>
+        </div>
+        <div class="overlays">
+          <label><input id="show-scale" type="checkbox" aria-controls="scale-tools">Show scale <span class="formula" id="scale-size"></span></label>
+          <label><input id="show-fibers" type="checkbox">Show fibers <span id="fiber-count"></span></label>
+          <div id="scale-tools" hidden>
+            <div class="row-nav">
+              <button id="scale-prev" aria-label="Shift scale left one entry" title="Previous entry"><svg><use href="#prev"/></svg></button>
+              <output id="scale-range" title="Included tape positions, starting at 1"></output>
+              <button id="scale-next" aria-label="Shift scale right one entry" title="Next entry"><svg><use href="#next"/></svg></button>
+            </div>
+            <button id="scale-reset" class="link" title="Return to the first 1" aria-label="Return to first live entry"><svg><use href="#reset"/></svg></button>
+          </div>
+        </div>
+        <div id="table-port" tabindex="0" role="region" aria-label="Scroll" aria-describedby="instructions"></div>
+        <div id="scale-details" aria-live="polite" hidden></div>
+        <div class="caption">
+          <span id="instructions">Select a row to see its independent set on the cycle.</span>
+          <label id="ribbon-switch" hidden><input type="checkbox" checked id="ribbons">Ribbons</label>
+          <button id="clear-path" class="link" hidden>Clear trace</button>
+          <button id="start" class="link" title="Make the selected row the first row"><svg><use href="#pin"/></svg>Start here</button>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="panel graph" aria-labelledby="graph-title">
+          <div class="card-head">
+            <h2 id="graph-title"><span id="graph-type">Cycle graph</span> <span class="formula" id="cycle-name"></span></h2>
+            <div class="row-nav">
+              <button id="row-prev" aria-label="Previous row" title="Previous row"><svg><use href="#prev"/></svg></button>
+              <output class="formula" id="selected"></output>
+              <button id="row-next" aria-label="Next row" title="Next row"><svg><use href="#next"/></svg></button>
+            </div>
+          </div>
+          <svg id="graph" role="img"></svg>
+          <div id="edge-key" hidden><span>Cycle edges</span><span id="added-edges"></span></div>
+          <div class="graph-caption"><span id="active-set" class="formula"></span><span id="selected-bits"></span></div>
+        </section>
+        <section class="panel info" aria-labelledby="info-title">
+          <h2 id="info-title"></h2>
+          <div id="stats"></div>
+          <div id="group"></div>
+        </section>
+      </aside>
+
+      <section class="panel paths" aria-label="Path properties">
+        <section id="snakes"></section>
+        <section id="cosnakes"></section>
+      </section>
+      <section id="merge" class="panel" hidden></section>
+    </div>
+    <footer>
+      <a href="https://arxiv.org/abs/2305.07627" target="_blank" rel="noopener">Torsors and Tilings from Toric Toggling ↗</a>
+      <span>Colin Defant, Michael Joseph, Matthew Macauley &amp; Alex McDonough</span>
+    </footer>
+  </main>
+
+  <dialog id="summary" aria-labelledby="summary-title" aria-describedby="summary-caption">
+    <div class="card-head">
+      <div>
+        <h2 id="summary-title">Orbit summary <span id="summary-params" class="formula"></span></h2>
+        <div id="summary-count"></div>
+      </div>
+      <button id="summary-csv"><svg><use href="#save"/></svg>Export CSV</button>
+      <button class="square" id="close-summary" autofocus aria-label="Close orbit summary">×</button>
+    </div>
+    <div id="summary-loading" role="status">Computing orbit properties…</div>
+    <div id="summary-port" tabindex="0" role="region" aria-label="Orbit summary table">
+      <table aria-labelledby="summary-title">
+        <thead><tr id="summary-head"></tr></thead>
+        <tbody id="summary-rows"></tbody>
+      </table>
+    </div>
+    <div class="summary-foot">
+      <span id="summary-caption">Select a heading to sort or a row to open its scroll.</span>
+      <button class="link" id="locate-orbit"></button>
+      <div id="summary-pages">
+        <button class="square" id="summary-prev" aria-label="Previous page"><svg><use href="#prev"/></svg></button>
+        <label>Page <select id="summary-page"></select> <span id="summary-total"></span></label>
+        <button class="square" id="summary-next" aria-label="Next page"><svg><use href="#next"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="card-head"><h2 id="guide-title">Quick guide</h2><button class="square" id="close-guide" aria-label="Close guide">×</button></div>
+    <h3>Follow an orbit</h3>
+    <p>Distance <i>d</i> joins any two vertices at most <i>d</i> steps apart around the cycle. There must be at least <i>d</i> zeros between consecutive 1s, including across the ends. The largest available distance joins every pair of vertices.</p>
+    <button id="photo-example">Try the 45-row distance-2 example</button>
+    <p>Each row represents an independent set on the cycle. A 1 means that the vertex is occupied. To obtain the next row, toggle vertices 1 through <i>n</i> in order. Remove occupied vertices and add an unoccupied vertex only if its neighbors are unoccupied at that step.</p>
+    <p>The menu lists the largest binary string in each orbit, in descending order. Paste any valid string for the current <i>n</i> to begin with that row. Figure 2 opens on the paper’s original row, which differs from the menu representative.</p>
+    <p><b>All orbits</b> compares scrolls for the chosen <i>n</i> and <i>d</i>. Select a column heading to sort, then select it again to reverse the order. Words start at the first 1 of the representative and sort by their full sequence of steps. Select any row to open that scroll. <b>Export CSV</b> includes all pages in the displayed order.</p>
+    <h3>Read the scroll</h3>
+    <p>Click a row or use ↑ and ↓ with the table focused to update the cycle. Choose <b>Start here</b> to make it row zero. Gray lines separate periods. The sum vector Σ counts each column over one period on the scroll and over the entire finite table in the other view.</p>
+    <h3>Follow a 1</h3>
+    <p>Choose a highlight and click a 1 to trace its path. Click again to release it. At the right edge, continue on the next row. At the left edge, go back one row. Slithers and co-slithers are cyclic words read from the first 1 or the traced entry.</p>
+    <div class="key" id="step-key"></div>
+    <p>In the orbit summary, α counts snakes and β counts co-snakes. A slither has β steps and a co-slither has α steps.</p>
+    <p>Superscripts count repeated steps or blocks. For example, 4D²4D³ means 4DD4DDD, while (4D²)³ repeats 4DD three times. Only an exponent on the entire word gives its degree. A dot separates adjacent numeric steps. Hover over a word to see every step.</p>
+    <p>Read across successive rows to form the ticker tape. Scales measure distances along this tape.</p>
+    <h3>Measure one scale</h3>
+    <p><b>Show scale</b> outlines σ consecutive entries in reading order. Tape positions begin at 1. The solid circle begins the interval. The dashed circle marks the first entry beyond it. Click any digit or use the ◀ and ▶ controls to move the start. The ← and → keys also work with the table focused.</p>
+    <p>On the scroll each such interval contains one 1 from every fiber. Starting at a 1, follow β successor steps or α co-successor steps to reach the dashed circle. Starting at a 0, the two circled entries are both 0.</p>
+    <p><b>Show fibers</b> gives the 1s at each snake and co-snake intersection their own color. Combine it with path ribbons or turn off the scale and click a 1 to isolate its fiber.</p>
+    <p>The scroll extends to show the endpoint. A finite table keeps its chosen frequency and wraps around instead. Its fiber colors identify intersections of closed paths. If one scale covers full laps, the outline shows the remaining entries after those laps.</p>
+    <h3>Close the table</h3>
+    <p>The <i>k</i>-fold table joins the bottom of <i>k</i> periods to the top. Each closed path is an ouroboros or co-ouroboros. Its covering degree counts how many distinct paths of the scroll merge into it. The swallow permutations describe those mergings.</p>
+    <p>Try <i>k</i> = 1, 2, 3 and 6 on the opening example. For the original figures and definitions see <a href="https://arxiv.org/pdf/2305.07627" target="_blank" rel="noopener">the paper ↗</a>.</p>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>

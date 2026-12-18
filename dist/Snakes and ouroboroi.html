@@ -1,0 +1,1841 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f6ef">
+  <meta name="description" content="Explore toggling independent sets on cycles and their powers. Compare orbits, trace snakes and co-snakes, and close a scroll into a k-fold table.">
+  <title>Snakes and ouroboroi · Visual Algebra</title>
+  <style>
+:root {
+  color-scheme: light;
+  --paper: #f6f6ef;
+  --ink: #1e342d;
+  --green: #214f40;
+  --soft: #edf2e9;
+  --line: #d4dbd1;
+  --muted: #55685e;
+  --serif: "STIX Two Text", Baskerville, Georgia, "Times New Roman", serif;
+  --sans: "DM Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --mono: "SFMono-Regular", Menlo, Consolas, monospace;
+  font: 15px/1.45 var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, h3, p, dl, dd { margin: 0; }
+button, input, select { color: inherit; font: inherit; min-width: 0; }
+input[type=radio], input[type=checkbox] { accent-color: var(--green); width: 15px; height: 15px; margin: 0; cursor: pointer; }
+button, select, input[type=search], .stepper {
+  border: 1px solid #c8d1c9;
+  border-radius: 7px;
+  background: #fff;
+}
+button, select, label:has(input) { cursor: pointer; }
+button, nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 550;
+  padding: 7px 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+button, input, select { -webkit-tap-highlight-color: transparent; }
+button:enabled:hover, select:hover { background-color: var(--soft); border-color: #9cad9f; }
+button:disabled { cursor: default; opacity: .48; }
+:focus-visible { outline: 3px solid #bb753d; outline-offset: 2px; }
+a { color: var(--green); text-decoration-color: #9aada2; text-underline-offset: 3px; }
+a:hover { color: #06745c; }
+button.primary, .segments button[aria-pressed=true] { color: white; background: var(--green); border-color: var(--green); }
+button.primary:hover, .segments button[aria-pressed=true]:hover { background: #16392e; border-color: #16392e; }
+button.quiet, button.link { background: transparent; border: 1px solid transparent; color: var(--green); }
+button.link { padding: 4px 5px; font-size: 12px; }
+button.quiet:hover, button.link:enabled:hover { border-color: var(--line); }
+button.square { width: 35px; height: 35px; padding: 0; }
+.symbols { position: absolute; width: 0; height: 0; }
+button svg, nav svg, .select svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg.small { width: 14px; height: 14px; }
+.wrap { margin: auto; width: min(1460px,100%); padding-inline: clamp(18px,4.5vw,70px); }
+header { border-bottom: 1px solid var(--line); background: #fafaf4; }
+.bar, .intro, nav, .actions, .card-head, .toolbar, .tools, .zoom, .caption, .row-nav, footer, .graph-caption, .field-label, .orbit-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.bar { height: 57px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 600 22px/1 var(--serif); letter-spacing: -.035em; }
+.brand span { position: relative; width: 29px; height: 29px; border-radius: 7px; overflow: hidden; background: var(--green); }
+.brand i { position: absolute; top: 5px; left: 1px; width: 19px; height: 19px; border: 1px solid #dae5c7; border-radius: 50%; }
+.brand i + i { left: 10px; }
+.brand span::after { content: ""; position: absolute; width: 3px; height: 3px; left: 13px; top: 13px; border-radius: 50%; background: #f4e1a4; }
+nav { gap: 5px; }
+nav a { text-decoration: none; }
+nav button.quiet { padding-right: 6px; }
+.intro { margin: clamp(20px,2vw,32px) 0 20px; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
+h1 { font-size: clamp(40px,4vw,60px); line-height: 1.04; letter-spacing: -.045em; }
+.intro p { margin: 6px 0 0 1px; font-size: 15px; color: var(--muted); }
+.actions { gap: 10px; }
+#save-btn { height: 37px; padding-inline: 14px; }
+h2 { font-size: 24px; letter-spacing: -.03em; line-height: 1.18; }
+h3 { font-size: 19px; letter-spacing: -.015em; }
+.formula, .field i, .segments i { font: 1.18em/1.1 Georgia, "Times New Roman", serif; letter-spacing: 0; }
+.field i, .segments i { font-style: italic; }
+sub, sup { font-size: .7em; line-height: 0; }
+.over { text-decoration: overline; }
+.panel { border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.chooser {
+  display: grid;
+  grid-template-columns: minmax(78px,.76fr) minmax(82px,.76fr) minmax(280px,3.6fr) minmax(225px,2fr) minmax(120px,1.1fr);
+  gap: clamp(15px,1.7vw,28px);
+  padding: 15px 21px 18px;
+  margin-bottom: 16px;
+}
+.field { display: grid; gap: 6px; min-width: 0; align-content: end; }
+.field-label, .field>label, #view-label, legend { color: #394f45; font-size: 13px; font-weight: 600; }
+#rank { font-weight: 500; color: var(--muted); font-size: 12px; }
+.select, .anchor { position: relative; min-width: 0; }
+.select svg { position: absolute; right: 12px; top: 13px; pointer-events: none; }
+.select select { width: 100%; padding: 0 24px 0 13px; font-weight: 550; appearance: none; font-size: 16px; }
+.select select, #orbit, .orbit-nav .square, .segments, .stepper { height: 40px; }
+.orbit-nav { gap: 6px; min-width: 0; }
+.orbit-nav .square { width: 36px; flex: none; }
+.orbit-nav .anchor { flex: 1; container-type: inline-size; }
+#orbit { width: 100%; justify-content: space-between; }
+#current { font: 500 clamp(10px, calc((100cqw - 46px) * 1.57 / var(--bits)),17px)/1 var(--mono); letter-spacing: .025em; overflow-x: auto; }
+.segments { display: grid; grid-template-columns: 1fr 1.32fr; border: 1px solid #c8d1c9; border-radius: 7px; }
+.segments button { border: 0; padding: 5px 10px; font-size: 14px; }
+.segments button:first-child { border-radius: 6px 0 0 6px; }
+.segments button:last-child { border-radius: 0 6px 6px 0; }
+.stepper { display: grid; grid-template-columns: 1fr 1.25fr 1fr; }
+.stepper button, .zoom button, .row-nav button { padding: 0; font-size: 19px; border: 0; background: transparent; font-weight: 450; }
+.stepper input { background: transparent; border: 0; appearance: textfield; text-align: center; font-weight: 550; }
+.stepper input::-webkit-inner-spin-button { appearance: none; }
+.popover { position: absolute; top: calc(100% + 6px); background: white; z-index: 9; box-shadow: 0 8px 30px #193c3024; border: 1px solid #cdd7ce; padding: 7px; border-radius: 10px; }
+#exports { right: 0; min-width: 182px; }
+#exports button { width: 100%; border: 0; justify-content: start; }
+#picker { left: -42px; width: max(375px,100% + 84px); padding: 10px; }
+#search { width: 100%; padding: 8px 10px; font-size: 14px; }
+#feedback { padding: 9px 6px 5px; font-size: 12px; color: var(--muted); }
+#options { position: relative; max-height: min(42vh,330px); overflow: auto; overscroll-behavior: contain; }
+[role=option] { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border-radius: 5px; font: 14px var(--mono); cursor: pointer; }
+[role=option] small { font: 12px var(--sans); white-space: nowrap; }
+[role=option] span { overflow-wrap: anywhere; }
+[role=option][aria-selected=true] { color: #005436; font-weight: 700; }
+[role=option]:hover, [role=option].cursor { background: var(--soft); }
+.workspace { display: grid; grid-template-columns: minmax(0,1fr) clamp(296px,26vw,362px); gap: 16px; align-items: start; grid-template-rows: max-content max-content; }
+.board { min-width: 0; overflow: hidden; }
+.toolbar { padding: 12px 17px 12px 21px; border-bottom: 1px solid #dfe4de; flex-wrap: wrap; }
+fieldset { display: flex; align-items: center; gap: clamp(12px,1.45vw,22px); border: 0; margin: 0; padding: 0; min-width: 0; flex-wrap: wrap; }
+legend { float: left; padding: 0 2px 0 0; margin: 0; }
+fieldset label, .caption label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.tools { gap: 8px; margin-left: auto; }
+.overlays, .overlays label, #scale-tools, #scale-details { display: flex; align-items: center; }
+.overlays {
+  flex-wrap: wrap;
+  gap: 7px 22px;
+  background: #fafbf8;
+  border-bottom: 1px solid #e1e6de;
+  min-height: 44px;
+  padding: 5px 17px 5px 21px;
+  font-size: 13px;
+}
+.overlays label { gap: 7px; }
+#fiber-count:empty { display: none; }
+#scale-size, #fiber-count { color: var(--green); font-size: 16px; font-family: Georgia,serif; }
+#scale-tools { margin-left: auto; gap: 5px; }
+#scale-tools .row-nav { border: 1px solid var(--line); border-radius: 7px; background: white; }
+#scale-range { min-width: 74px; padding: 0 5px; font-weight: 600; text-align: center; }
+#scale-reset { padding: 6px; }
+#scale-details {
+  border-top: 1px solid #e1e6de;
+  padding: 10px 21px;
+  gap: 8px 16px;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--green);
+  background: #f5f9f5;
+  flex-wrap: wrap;
+}
+#scale-details .formula { font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; }
+.zoom { gap: 0; border: 1px solid var(--line); border-radius: 6px; }
+.zoom button, .row-nav button { width: 29px; height: 30px; }
+#normal { font: 550 12px var(--sans); width: 44px; }
+#focus { width: 32px; height: 32px; border-color: var(--line); }
+#table-port { margin: 6px auto 4px; width: calc(100% - 28px); overflow: auto; max-height: var(--limit); }
+#table-port:focus-visible { outline-offset: -3px; }
+.grid { position: relative; margin: auto; }
+.grid svg { display: block; user-select: none; }
+.columns,.sum { position: sticky; z-index: 1; }
+.columns { top: 0; }
+.sum { bottom: 0; }
+.paper { position: relative; cursor: pointer; overflow: clip; }
+.tile, .hover-row { position: absolute; left: 0; right: 0; }
+.hover-row { background: #2b65540a; pointer-events: none; border-radius: 5px; }
+.caption { border-top: 1px solid #e1e6de; color: var(--muted); font-size: 12.5px; padding: 8px 17px 8px 21px; flex-wrap: wrap; gap: 6px 16px; min-height: 45px; }
+.caption button svg { width: 15px; height: 15px; }
+.caption label { font-size: 12px; }
+#instructions { margin-right: auto; }
+.side { display: grid; gap: 16px; grid-area: 1 / 2 / span 2 / 3; min-width: 0; }
+.graph,.info { padding: 17px 20px; }
+.graph .formula { font-size: 18px; }
+#cycle-name { padding-left: 3px; font-size: 20px; }
+.row-nav { gap: 0; }
+.row-nav button { width: 26px; }
+.row-nav svg { width: 15px; }
+#selected { text-align: center; min-width: 32px; }
+#graph { height: 214px; max-width: 100%; margin: 9px auto 10px; display: block; }
+#graph.large { height: auto; width: 100%; }
+#graph polygon { stroke: #557e6c; stroke-width: 1.45; fill: none; }
+#graph .chords { stroke: #5376b0; stroke-width: 1.15; fill: none; }
+#graph text { font-family: var(--sans); font-weight: 450; }
+#graph .vacant circle { fill: #f7faf4; stroke: #719180; stroke-width: 1; }
+#graph .vacant text { fill: #223d31; }
+#graph .occupied circle { fill: #1c5946; stroke: #1c5946; stroke-width: 1; }
+#graph .occupied text { fill: #fff; font-weight: 550; }
+#edge-key { color: var(--muted); font-size: 11px; display: flex; justify-content: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+#edge-key span { display: inline-flex; align-items: center; gap: 5px; }
+#edge-key span::before { content: ""; width: 14px; border-top: 2px solid #557e6c; }
+#edge-key #added-edges::before { border-color: #5376b0; }
+#photo-example { margin-top: 9px; }
+.graph-caption { justify-content: center; flex-wrap: wrap; line-height: 1.35; gap: 5px 13px; text-align: center; }
+#active-set { color: #1c5946; }
+#selected-bits { padding: 2px 0 2px 13px; border-left: 1px solid var(--line); font: 13px var(--mono); color: #506158; overflow-wrap: anywhere; min-width: 0; }
+#graph.large + .graph-caption #selected-bits { border: 0; padding-inline: 0; }
+dl { font-size: 13.5px; color: #465a51; margin-top: 11px; }
+dl>div, .quotient { display: flex; align-items: baseline; justify-content: space-between; gap: 5px 12px; }
+dl>div { padding: 3px 0; }
+dd { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; text-align: right; }
+#group,.quotient { border-top: 1px solid #dde3d9; margin-top: 12px; padding-top: 12px; }
+#group .formula { margin-top: 6px; font-size: 18px; line-height: 1.45; }
+#group .presentation { font-size: 16px; color: #3f584c; }
+.paths { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); min-width: 0; }
+.paths>section { padding: 18px 21px 20px; }
+#cosnakes { border-left: 1px solid var(--line); }
+.paths h2 { display: flex; gap: 10px; align-items: center; }
+.motif { width: 36px; height: 18px; color: #d1322a; }
+#cosnakes .motif { color: #a42c7f; }
+.motif path { fill: none; stroke: currentColor; stroke-width: 1.8; }
+.motif circle { fill: currentColor; }
+.word { font-weight: 500; font-size: 18px; }
+.quotient { font-size: 13px; color: #455b4f; flex-wrap: wrap; }
+.quotient .formula { font-size: 17px; color: var(--ink); }
+#merge { padding: 17px 21px; grid-column: 1/-1; }
+#merge .card-head { flex-wrap: wrap; }
+#merge p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+#merge dd { font-weight: 400; }
+footer { flex-wrap: wrap; margin: 24px 0 32px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
+footer a { font-size: 13px; }
+dialog { border: 1px solid #c8d1c9; color: var(--ink); border-radius: 15px; width: min(620px,94vw); max-height: 84dvh; padding: 21px 26px 28px; }
+dialog::backdrop { background: #102b2555; }
+dialog h2 { font-size: 29px; }
+dialog h3 { font-size: 22px; margin: 19px 0 4px; }
+dialog p, .key { font-size: 14px; line-height: 1.55; margin-top: 7px; }
+.key { border-left: 3px solid var(--green); color: var(--green); padding: 7px 10px; background: var(--soft); }
+.key b { margin: 0 5px 0 12px; }
+#close-guide { font-size: 22px; }
+#notice { background: var(--green); color: white; border-radius: 7px; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; padding: 10px 15px; }
+.expanded :is(header,.intro,footer,.side,.paths,#merge) { display: none; }
+.expanded .wrap { width: 100%; padding: 10px; height: 100dvh; display: flex; flex-direction: column; }
+.expanded .chooser { margin-bottom: 10px; }
+.expanded .workspace { flex: 1; min-height: 0; display: flex; }
+.expanded .board { width: 100%; max-height: 100%; display: flex; flex-direction: column; }
+.expanded #table-port { max-height: none; min-height: 0; }
+.expanded :is(.caption,.toolbar,.overlays,#scale-details) { flex: none; }
+@media(max-width:1160px) {
+  .wrap { padding-inline: 2.7vw; }
+  .chooser { gap: 17px; padding-inline: 16px; }
+  .toolbar { padding-inline: 14px; }
+  .overlays { padding-inline: 14px; gap: 6px 14px; }
+  .paths>section { padding: 16px; }
+  .graph,.info { padding: 15px 16px; }
+  fieldset { gap: 12px; }
+  #table-port { width: calc(100% - 14px); }
+}
+@media(max-width:970px) {
+  .workspace { grid-template-columns: minmax(0,1fr) 265px; gap: 12px; }
+  .chooser { grid-template-columns: 72px 78px minmax(220px,1fr) 182px 103px; gap: 12px; }
+  .orbit-nav .square { width: 29px; }
+  #picker { left: -35px; }
+  .graph h2, h2 { font-size: 21px; }
+  .graph #cycle-name { font-size: 16px; }
+  #graph { height: 190px; }
+  .intro { flex-wrap: wrap; }
+  .caption { padding-inline: 12px; }
+  .side { gap: 12px; }
+  .toolbar { gap: 5px; }
+  .paths>section { padding: 13px; }
+  .paths h2 { font-size: 20px; }
+  .stepper input { padding: 0; font-size: 14px; }
+}
+@media(max-width:820px) {
+  .wrap { padding-inline: 16px; }
+  .chooser { grid-template-columns: 80px 84px 1fr 125px; }
+  .rep-field { grid-column: 3/-1; }
+  .mode-field { grid-column: 1/4; }
+  .workspace { grid-template-columns: minmax(0,1fr); }
+  .side { grid-area: auto; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+  .intro p { font-size: 14px; }
+  .intro { gap: 12px; margin-bottom: 13px; }
+  .intro .actions { margin-left: auto; }
+  .intro h1 { font-size: clamp(37px,6.4vw,46px); }
+  .intro .quiet { padding: 5px; }
+  .expanded .chooser { padding: 8px 12px; gap: 6px 10px; }
+}
+@media(max-width:580px) {
+  .bar { height: 50px; }
+  .brand { font-size: 19px; gap: 6px; }
+  .brand span { transform: scale(.88); }
+  nav { gap: 0; }
+  nav a,nav button.quiet { font-size: 12px; padding: 5px; gap: 4px; }
+  nav a svg { display: none; }
+  .wrap { padding-inline: 11px; }
+  .intro .actions { width: 100%; }
+  .chooser { padding: 10px 11px 12px; grid-template-columns: 1fr 1fr 1.25fr; gap: 10px; }
+  .rep-field { grid-column: 1/-1; grid-row: 2; }
+  .mode-field { grid-column: 1/-1; grid-row: 3; }
+  .count-field { grid-row: 1; grid-column: 3; }
+  .field { gap: 4px; }
+  .field-label, .field>label, #view-label, legend, fieldset label { font-size: 12px; }
+  #rank { font-size: 11px; }
+  .select select { padding-left: 8px; }
+  .select svg { right: 7px; }
+  #orbit { padding-inline: 6px; gap: 4px; }
+  .orbit-nav { gap: 4px; }
+  #picker { width: calc(100vw - 47px); left: -33px; }
+  #search { font-size: 16px; }
+  .toolbar { padding: 10px; gap: 10px; }
+  .overlays, #scale-details { font-size: 12px; padding: 8px 10px; }
+  .overlays { justify-content: space-between; }
+  .overlays label { gap: 5px; }
+  #scale-size, #fiber-count { font-size: 14px; }
+  #scale-tools { margin: 0 auto; }
+  #scale-details .formula { font-size: 15px; }
+  fieldset { width: 100%; justify-content: space-between; gap: 6px; }
+  fieldset label { gap: 4px; }
+  legend { width: 100%; margin-bottom: 5px; }
+  .toolbar { position: relative; }
+  .tools { position: absolute; top: 4px; right: 8px; transform: scale(.9); transform-origin: right; }
+  .paths,.side { grid-template-columns: minmax(0,1fr); }
+  #cosnakes { border: 0; border-top: 1px solid var(--line); }
+  #graph { height: 218px; }
+  #graph.large { width: min(100%,320px); height: auto; }
+  .caption { font-size: 12px; gap: 6px; }
+  .caption button.link { font-size: 12px; }
+  #table-port { width: calc(100% - 4px); }
+  .expanded .wrap { padding: 4px; }
+  [role=option] { font-size: 12px; }
+}
+@media(max-width:370px) {
+  .segments button { padding: 4px 6px; font-size: 12px; }
+  legend { margin-bottom: 10px; }
+  fieldset label { font-size: 11px; }
+  .field-label { gap: 2px; flex-wrap: wrap; }
+  nav a { display: none; }
+}
+@media(max-height:550px) and (orientation:landscape) {
+  .expanded .chooser { display: none; }
+}
+
+
+/* Orbit catalogue */
+#all-orbits { height: 37px; color: var(--green); }
+body:has(#summary[open]) { overflow: hidden; }
+#summary {
+  width: min(1280px,96vw);
+  max-width: 96vw;
+  max-height: 91dvh;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 18px 70px #15332926;
+}
+#summary[open] { display: flex; flex-direction: column; }
+#summary .card-head { padding: 19px 22px; gap: 14px; }
+#summary-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 16px; }
+#summary-params { font-size: 19px; color: var(--green); white-space: nowrap; }
+#summary-count { margin-top: 4px; font-size: 13px; color: var(--muted); }
+#summary-csv { margin-left: auto; flex-shrink: 0; }
+#close-summary { font-size: 23px; flex-shrink: 0; }
+#summary-loading { padding: 28px; text-align: center; }
+#summary-port {
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--line);
+  scroll-padding-top: 58px;
+  scroll-padding-left: 65px;
+  outline-offset: -3px;
+}
+#summary table { width: 100%; font-size: 14px; border-collapse: separate; border-spacing: 0; text-align: center; }
+#summary th { padding: 0; font-weight: normal; }
+#summary thead { position: sticky; top: 0; z-index: 2; }
+#summary thead th { background: #f2f5ef; box-shadow: inset 0 -1px var(--line); }
+#summary table button { border: 0; border-radius: 0; background: transparent; width: 100%; outline-offset: -3px; }
+#summary thead button { font-size: 12.5px; font-weight: 600; padding: 9px 8px; min-height: 48px; gap: 5px; }
+#summary thead button:hover { background: #e4ecdf; }
+#summary thead .formula { font-size: 16px; font-style: italic; }
+#summary thead [aria-sort] { color: #114834; background: #e1ece2; }
+.sort-arrow { font-size: 14px; font-family: var(--sans); }
+.sort-arrow::after { content: '↕'; color: #75867d; }
+[aria-sort=ascending] .sort-arrow::after { content: '↑'; color: inherit; }
+[aria-sort=descending] .sort-arrow::after { content: '↓'; color: inherit; }
+#summary tbody tr { cursor: pointer; background: white; }
+#summary tbody tr:nth-child(even) { background: #fafbf9; }
+#summary tbody tr[aria-current] { background: #e5f1e8; color: #114834; font-weight: 650; }
+#summary tbody tr:is(:hover,:focus-within) { background: #eef3e7; }
+#summary tbody :is(td,th) { padding: 0 9px; border-bottom: 1px solid #e6ebe4; white-space: nowrap; }
+#summary tbody tr:last-child > * { border-bottom: 0; }
+#summary tr > :first-child { position: sticky; left: 0; z-index: 1; min-width: 50px; }
+#summary tbody td:first-child { background: inherit; color: var(--muted); font-size: 12px; }
+#summary tbody tr[aria-current] td:first-child { box-shadow: inset 4px 0 var(--green); color: var(--green); }
+#summary tbody th { padding: 0; }
+#summary tbody button { font: 13.5px var(--mono); color: var(--green); padding: 12px 10px; }
+#summary tbody tr:hover button { text-decoration: underline; text-underline-offset: 3px; }
+#summary tr > :nth-child(2) button { justify-content: flex-start; }
+#summary tbody .formula { font-size: 17px; }
+#summary .summary-foot, #summary-pages, #summary-pages label { display: flex; gap: 9px; align-items: center; }
+#summary .summary-foot { padding: 11px 20px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+#summary-caption { margin-right: auto; }
+#locate-orbit { font-size: 13px; }
+#locate-orbit::before { content: ''; height: 13px; border-left: 3px solid var(--green); }
+#summary-pages select { padding: 4px; height: 33px; }
+@media(max-width:1100px) {
+  .intro { flex-wrap: wrap; }
+}
+@media(max-width:1270px) {
+  #summary thead button { padding-inline: 6px; gap: 4px; }
+  #summary thead button span:first-child { white-space: normal; }
+  #summary thead button span:first-child:has(i) { min-width: 58px; }
+}
+@media(max-width:600px) {
+  .intro .actions { gap: 4px; }
+  #save-btn, #all-orbits, .intro .quiet { padding-inline: 7px; gap: 4px; font-size: 12px; }
+  #summary { max-height: 95dvh; }
+  #summary .card-head { gap: 7px; padding: 12px; }
+  #summary-title { font-size: 23px; gap: 4px 10px; }
+  #summary-params { font-size: 16px; }
+  #summary-count, #summary .summary-foot { font-size: 12px; }
+  #summary-csv { padding-inline: 7px; font-size: 12px; }
+  #summary-csv svg { display: none; }
+  #summary .summary-foot { padding: 8px 10px; gap: 3px; justify-content: space-between; }
+  #summary-pages, #summary-pages label { gap: 5px; }
+  #summary tbody button { font-size: 12px; }
+  #summary tr > :first-child { min-width: 38px; }
+  #summary tbody td:first-child { padding-inline: 5px; }
+}
+@media(max-width:385px) {
+  .intro .actions button svg:not(.small) { display: none; }
+  #save-btn, #all-orbits, .intro .quiet { padding-inline: 5px; }
+  #summary-caption { display: none; }
+  #locate-orbit { font-size: 11px; padding: 2px; gap: 3px; }
+}
+@media(max-height:500px) {
+  #summary .card-head, #summary .summary-foot { padding: 4px 12px; }
+  #summary-title { font-size: 22px; }
+  #summary-count { margin: 0; }
+}
+</style>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.7 10a8.6 8.6 0 1 1 1.8 8"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="table-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M10 9v11"/></symbol>
+    <symbol id="paper" viewBox="0 0 24 24"><path d="M4 3h10l5 5v13H4zM14 3v6h5M8 12h7M8 16h6"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8c-.8.3-1 .9-1 2M12 17h.01"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M5 4h14M12 21V8m-5 5 5-5 5 5"/></symbol>
+  </svg>
+  <header>
+    <div class="bar wrap">
+      <div class="brand"><span aria-hidden="true"><i></i><i></i></span>Visual Algebra</div>
+      <nav>
+        <a href="https://arxiv.org/pdf/2305.07627" target="_blank" rel="noopener"><svg><use href="#paper"/></svg>Paper ↗</a>
+        <button class="quiet" id="help"><svg><use href="#question"/></svg>Quick guide</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Snakes and ouroboroi</h1>
+        <p id="description">Explore the orbits of independent sets under toggling on a cycle.</p>
+      </div>
+      <div class="actions">
+        <button class="quiet" id="reset-fig"><svg><use href="#reset"/></svg>Reset to Figure 2</button>
+        <button id="all-orbits" aria-haspopup="dialog" aria-controls="summary"><svg><use href="#table-icon"/></svg>All orbits</button>
+        <div class="anchor">
+          <button class="primary" id="save-btn" aria-expanded="false" aria-controls="exports"><svg><use href="#save"/></svg>Export<svg class="small"><use href="#down"/></svg></button>
+          <div class="popover" id="exports" hidden>
+            <button id="svg-download">Table as SVG</button>
+            <button id="csv-download">Rows as CSV</button>
+            <button id="data-download">Orbit data as JSON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="chooser panel" aria-label="Orbit and display controls">
+      <div class="field n-field">
+        <label for="vertices">Vertices <i>n</i></label>
+        <div class="select"><select id="vertices"></select><svg class="small"><use href="#down"/></svg></div>
+      </div>
+      <div class="field distance-field">
+        <label for="distance">Distance <i>d</i></label>
+        <div class="select"><select id="distance" title="Minimum number of zeros between consecutive 1s around the cycle"></select><svg class="small"><use href="#down"/></svg></div>
+      </div>
+      <div class="field rep-field">
+        <div class="field-label"><label id="orbit-label">Orbit representative</label><span id="rank"></span></div>
+        <div class="orbit-nav">
+          <button class="square" id="orbit-prev" title="Previous orbit" aria-label="Previous orbit"><svg><use href="#prev"/></svg></button>
+          <div class="anchor">
+            <button id="orbit" aria-labelledby="orbit-label current" aria-haspopup="dialog" aria-expanded="false" aria-controls="picker">
+              <span id="current"></span><svg class="small"><use href="#down"/></svg>
+            </button>
+            <div class="popover" id="picker" role="dialog" aria-label="Select an orbit" hidden>
+              <input type="search" id="search" autocomplete="off" spellcheck="false" placeholder="Search or paste an independent set" role="combobox" aria-label="Search or paste an independent set" aria-controls="options" aria-expanded="true" aria-autocomplete="list">
+              <div id="feedback" role="status"></div>
+              <div id="options" role="listbox" aria-label="Orbits"></div>
+            </div>
+          </div>
+          <button class="square" id="orbit-next" title="Next orbit" aria-label="Next orbit"><svg><use href="#next"/></svg></button>
+        </div>
+      </div>
+      <div class="field mode-field">
+        <span id="view-label">View</span>
+        <div class="segments" role="group" aria-labelledby="view-label">
+          <button id="open-scroll" aria-pressed="true">Scroll</button>
+          <button id="closed-table" aria-pressed="false"><span><i>k</i>-fold table</span></button>
+        </div>
+      </div>
+      <div class="field count-field">
+        <label id="amount-label" for="amount">Periods</label>
+        <div class="stepper">
+          <button id="fewer" aria-label="Decrease">−</button>
+          <input type="number" id="amount" value="1" min="1" max="1000" inputmode="numeric" required>
+          <button id="more" aria-label="Increase">+</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel board" id="board" aria-label="Orbit visualization">
+        <div class="toolbar">
+          <fieldset>
+            <legend>Highlight</legend>
+            <label><input type="radio" name="highlight" value="none" checked>Neither</label>
+            <label><input type="radio" name="highlight" value="s"><span id="label-s">Snakes</span></label>
+            <label><input type="radio" name="highlight" value="c"><span id="label-c">Co-snakes</span></label>
+            <label><input type="radio" name="highlight" value="both">Both</label>
+          </fieldset>
+          <div class="tools">
+            <div class="zoom">
+              <button id="smaller" title="Zoom out" aria-label="Zoom out">−</button>
+              <button id="normal" title="Reset zoom">100%</button>
+              <button id="bigger" title="Zoom in" aria-label="Zoom in">+</button>
+            </div>
+            <button class="square" id="focus" title="Expand table" aria-label="Expand table" aria-pressed="false"><svg><use href="#expand"/></svg></button>
+          </div>
+        </div>
+        <div class="overlays">
+          <label><input id="show-scale" type="checkbox" aria-controls="scale-tools">Show scale <span class="formula" id="scale-size"></span></label>
+          <label><input id="show-fibers" type="checkbox">Show fibers <span id="fiber-count"></span></label>
+          <div id="scale-tools" hidden>
+            <div class="row-nav">
+              <button id="scale-prev" aria-label="Shift scale left one entry" title="Previous entry"><svg><use href="#prev"/></svg></button>
+              <output id="scale-range" title="Included tape positions, starting at 1"></output>
+              <button id="scale-next" aria-label="Shift scale right one entry" title="Next entry"><svg><use href="#next"/></svg></button>
+            </div>
+            <button id="scale-reset" class="link" title="Return to the first 1" aria-label="Return to first live entry"><svg><use href="#reset"/></svg></button>
+          </div>
+        </div>
+        <div id="table-port" tabindex="0" role="region" aria-label="Scroll" aria-describedby="instructions"></div>
+        <div id="scale-details" aria-live="polite" hidden></div>
+        <div class="caption">
+          <span id="instructions">Select a row to see its independent set on the cycle.</span>
+          <label id="ribbon-switch" hidden><input type="checkbox" checked id="ribbons">Ribbons</label>
+          <button id="clear-path" class="link" hidden>Clear trace</button>
+          <button id="start" class="link" title="Make the selected row the first row"><svg><use href="#pin"/></svg>Start here</button>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="panel graph" aria-labelledby="graph-title">
+          <div class="card-head">
+            <h2 id="graph-title"><span id="graph-type">Cycle graph</span> <span class="formula" id="cycle-name"></span></h2>
+            <div class="row-nav">
+              <button id="row-prev" aria-label="Previous row" title="Previous row"><svg><use href="#prev"/></svg></button>
+              <output class="formula" id="selected"></output>
+              <button id="row-next" aria-label="Next row" title="Next row"><svg><use href="#next"/></svg></button>
+            </div>
+          </div>
+          <svg id="graph" role="img"></svg>
+          <div id="edge-key" hidden><span>Cycle edges</span><span id="added-edges"></span></div>
+          <div class="graph-caption"><span id="active-set" class="formula"></span><span id="selected-bits"></span></div>
+        </section>
+        <section class="panel info" aria-labelledby="info-title">
+          <h2 id="info-title"></h2>
+          <div id="stats"></div>
+          <div id="group"></div>
+        </section>
+      </aside>
+
+      <section class="panel paths" aria-label="Path properties">
+        <section id="snakes"></section>
+        <section id="cosnakes"></section>
+      </section>
+      <section id="merge" class="panel" hidden></section>
+    </div>
+    <footer>
+      <a href="https://arxiv.org/abs/2305.07627" target="_blank" rel="noopener">Torsors and Tilings from Toric Toggling ↗</a>
+      <span>Colin Defant, Michael Joseph, Matthew Macauley &amp; Alex McDonough</span>
+    </footer>
+  </main>
+
+  <dialog id="summary" aria-labelledby="summary-title" aria-describedby="summary-caption">
+    <div class="card-head">
+      <div>
+        <h2 id="summary-title">Orbit summary <span id="summary-params" class="formula"></span></h2>
+        <div id="summary-count"></div>
+      </div>
+      <button id="summary-csv"><svg><use href="#save"/></svg>Export CSV</button>
+      <button class="square" id="close-summary" autofocus aria-label="Close orbit summary">×</button>
+    </div>
+    <div id="summary-loading" role="status">Computing orbit properties…</div>
+    <div id="summary-port" tabindex="0" role="region" aria-label="Orbit summary table">
+      <table aria-labelledby="summary-title">
+        <thead><tr id="summary-head"></tr></thead>
+        <tbody id="summary-rows"></tbody>
+      </table>
+    </div>
+    <div class="summary-foot">
+      <span id="summary-caption">Select a heading to sort or a row to open its scroll.</span>
+      <button class="link" id="locate-orbit"></button>
+      <div id="summary-pages">
+        <button class="square" id="summary-prev" aria-label="Previous page"><svg><use href="#prev"/></svg></button>
+        <label>Page <select id="summary-page"></select> <span id="summary-total"></span></label>
+        <button class="square" id="summary-next" aria-label="Next page"><svg><use href="#next"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="card-head"><h2 id="guide-title">Quick guide</h2><button class="square" id="close-guide" aria-label="Close guide">×</button></div>
+    <h3>Follow an orbit</h3>
+    <p>Distance <i>d</i> joins any two vertices at most <i>d</i> steps apart around the cycle. There must be at least <i>d</i> zeros between consecutive 1s, including across the ends. The largest available distance joins every pair of vertices.</p>
+    <button id="photo-example">Try the 45-row distance-2 example</button>
+    <p>Each row represents an independent set on the cycle. A 1 means that the vertex is occupied. To obtain the next row, toggle vertices 1 through <i>n</i> in order. Remove occupied vertices and add an unoccupied vertex only if its neighbors are unoccupied at that step.</p>
+    <p>The menu lists the largest binary string in each orbit, in descending order. Paste any valid string for the current <i>n</i> to begin with that row. Figure 2 opens on the paper’s original row, which differs from the menu representative.</p>
+    <p><b>All orbits</b> compares scrolls for the chosen <i>n</i> and <i>d</i>. Select a column heading to sort, then select it again to reverse the order. Words start at the first 1 of the representative and sort by their full sequence of steps. Select any row to open that scroll. <b>Export CSV</b> includes all pages in the displayed order.</p>
+    <h3>Read the scroll</h3>
+    <p>Click a row or use ↑ and ↓ with the table focused to update the cycle. Choose <b>Start here</b> to make it row zero. Gray lines separate periods. The sum vector Σ counts each column over one period on the scroll and over the entire finite table in the other view.</p>
+    <h3>Follow a 1</h3>
+    <p>Choose a highlight and click a 1 to trace its path. Click again to release it. At the right edge, continue on the next row. At the left edge, go back one row. Slithers and co-slithers are cyclic words read from the first 1 or the traced entry.</p>
+    <div class="key" id="step-key"></div>
+    <p>In the orbit summary, α counts snakes and β counts co-snakes. A slither has β steps and a co-slither has α steps.</p>
+    <p>Superscripts count repeated steps or blocks. For example, 4D²4D³ means 4DD4DDD, while (4D²)³ repeats 4DD three times. Only an exponent on the entire word gives its degree. A dot separates adjacent numeric steps. Hover over a word to see every step.</p>
+    <p>Read across successive rows to form the ticker tape. Scales measure distances along this tape.</p>
+    <h3>Measure one scale</h3>
+    <p><b>Show scale</b> outlines σ consecutive entries in reading order. Tape positions begin at 1. The solid circle begins the interval. The dashed circle marks the first entry beyond it. Click any digit or use the ◀ and ▶ controls to move the start. The ← and → keys also work with the table focused.</p>
+    <p>On the scroll each such interval contains one 1 from every fiber. Starting at a 1, follow β successor steps or α co-successor steps to reach the dashed circle. Starting at a 0, the two circled entries are both 0.</p>
+    <p><b>Show fibers</b> gives the 1s at each snake and co-snake intersection their own color. Combine it with path ribbons or turn off the scale and click a 1 to isolate its fiber.</p>
+    <p>The scroll extends to show the endpoint. A finite table keeps its chosen frequency and wraps around instead. Its fiber colors identify intersections of closed paths. If one scale covers full laps, the outline shows the remaining entries after those laps.</p>
+    <h3>Close the table</h3>
+    <p>The <i>k</i>-fold table joins the bottom of <i>k</i> periods to the top. Each closed path is an ouroboros or co-ouroboros. Its covering degree counts how many distinct paths of the scroll merge into it. The swallow permutations describe those mergings.</p>
+    <p>Try <i>k</i> = 1, 2, 3 and 6 on the opening example. For the original figures and definitions see <a href="https://arxiv.org/pdf/2305.07627" target="_blank" rel="noopener">the paper ↗</a>.</p>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+<script>
+/* The dynamics use zero-based tape positions. Coordinates shown to the reader
+   have zero-based rows and one-based columns, as in the paper. */
+(function (root) {
+  'use strict';
+
+  const mod = (i, n) => ((i % n) + n) % n;
+  function gcd(a, b) {
+    while (b) [a, b] = [b, a % b];
+    return Math.abs(a);
+  }
+
+  const binary = (word, n) => word.toString(2).padStart(n, '0');
+
+  // Column 1 is the high bit. Within a sweep we use the state *after*
+  // all previous toggles, including the updated vertex 1 at vertex n.
+  function cycle(n, distance=1) {
+    if (!Number.isInteger(n) || n < 3 || n > 29) throw RangeError('Choose 3 to 29 vertices.');
+    if (!Number.isInteger(distance) || distance<1 || distance>Math.floor(n/2)) throw RangeError('Invalid cycle distance.');
+    const first = 1 << (n - 1);
+    const neighbors = new Int32Array(n);
+    const edges = [];
+    for (let gap=1; gap<=distance; gap++) {
+      // Opposite vertices on an even cycle give just n/2 distinct edges.
+      for(let a=0; a<(2*gap===n?n/2:n); a++) {
+        const b=(a+gap)%n;
+        edges.push({a,b,gap});
+        neighbors[a]|=first>>b;
+        neighbors[b]|=first>>a;
+      }
+    }
+    function toggle(x) {
+      for(let i=0; i<n; i++) if(!(x & neighbors[i])) x^=first>>i;
+      return x;
+    }
+    function isIndependent(str) {
+      if(str.length!==n || !/^[01]+$/.test(str)) return false;
+      const value=parseInt(str,2);
+      return neighbors.every((mask,i)=>!(value & (first>>i)) || !(value & mask));
+    }
+    function orbit(str) {
+      if (!isIndependent(str)) throw RangeError('Expected an independent set on this cycle.');
+      const seed = parseInt(str, 2), rows = [];
+      let x = seed;
+      do {
+        rows.push(binary(x, n));
+        x = toggle(x);
+      } while (x !== seed);
+      return rows;
+    }
+
+    // Traverse just valid strings in descending order. The first unseen
+    // element of each orbit is its maximum. Some powers have orbits that
+    // miss vertex 1 altogether. Include leading zeros in the traversal.
+    function catalogue() {
+      const seen = new Set();
+      const result = [];
+      function visit(word, j) {
+        if (j<n) {
+          if (!(neighbors[j] & word)) visit(word | (first>>j), j+distance+1);
+          visit(word, j+1);
+          return;
+        }
+        if (seen.has(word)) return;
+        let x = word, size = 0;
+        do {
+          seen.add(x);
+          x = toggle(x);
+          size++;
+        } while (x !== word);
+        result.push({ rep:binary(word, n), size });
+      }
+      visit(0,0);
+      return result;
+    }
+    return { n, distance, edges, toggle, isIndependent, orbit, catalogue };
+  }
+
+  function primitive(word) {
+    // Keep multi-digit steps atomic. The long binary tape still uses
+    // the native substring search.
+    const length = Array.isArray(word)
+      ? 1+word.findIndex((_,k)=>word.length%(k+1)===0 && word.every((v,i)=>v===word[i%(k+1)]))
+      : (word + word).indexOf(word, 1);
+    return { word, unit:word.slice(0, length), degree:word.length / length };
+  }
+
+  function steps(n, live, d) {
+    const horizontal = d+1;
+    const labels = d===1 ? 'SL' : 'SML';
+    return {
+      s: i => live(i + horizontal) ? i + horizontal : i + n + 1,
+      c: i => {
+        for (let left=d; left<=2*d; left++) {
+          const j=i+2*n-left;
+          if(live(j)) return j;
+        }
+        throw Error('Missing co-successor');
+      },
+      sLetter: step => step===horizontal ? (d===1 ? 'E' : String(horizontal)) : 'D',
+      cLetter: step => d<=2 ? labels[2*n-step-d] : String(2*n-step)
+    };
+  }
+
+  // Find the first common positive iterate of the two strictly increasing
+  // paths on the infinite tape. Closing the tape after one period here
+  // would prematurely merge snakes into ouroboroi.
+  function paths(rows, distance) {
+    const n = rows[0].length, period = rows.length, tape = rows.join('');
+    const live = i => tape[mod(i, tape.length)] === '1';
+    const origin = tape.indexOf('1');
+    const { s, c, sLetter, cLetter } = steps(n, live, distance);
+    const sl=[], co=[];
+    let u = origin, v = origin;
+    do {
+      const stepS = u <= v, stepC = v <= u;
+      if (stepS) {
+        const next = s(u);
+        sl.push(sLetter(next - u));
+        u = next;
+      }
+      if (stepC) {
+        const next = c(v);
+        co.push(cLetter(next - v));
+        v = next;
+      }
+    } while (u !== v);
+
+    const scale = u - origin, alpha = co.length, beta = sl.length;
+    const slither = primitive(distance<=2 ? sl.join('') : sl);
+    const coSlither = primitive(distance<=2 ? co.join('') : co);
+    const p = scale / slither.degree, q = scale / coSlither.degree;
+    return {n, period, tape, live, origin, s, c, alpha, beta, slither, coSlither, scale, p, q};
+  }
+
+  // Keep only the fields used in the catalogue. Even for thousands of
+  // orbits we don't need to build or retain their fiber maps and tapes.
+  function summarize(graph, rep, id) {
+    const {period, alpha, beta, slither, coSlither, p, q, scale} = paths(graph.orbit(rep), graph.distance);
+    return {id, rep, period, alpha, beta, slither, coSlither, degree:slither.degree, coDegree:coSlither.degree, p, q, scale};
+  }
+
+  function analyze(rows, distance=1) {
+    const data = paths(rows, distance);
+    const {n, tape, origin, s, c, alpha, beta, scale} = data;
+    // A fiber is one residue modulo scale. This small lookup works at
+    // negative indices as well as across arbitrarily many row periods.
+    const fibers = Array(scale);
+    let start = origin;
+    for (let a = 0; a < alpha; a++, start = c(start)) {
+      let pos = start;
+      for (let b = 0; b < beta; b++, pos = s(pos)) {
+        fibers[pos % scale] = { a, b, pos };
+      }
+    }
+    const at = i => fibers[mod(i, scale)];
+    const sums = Array(n).fill(0);
+    for (const row of rows) for (let j = 0; j < n; j++) sums[j] += Number(row[j]);
+    let sumPeriod = 1;
+    while (!sums.every((x,j) => x === sums[(j+sumPeriod) % n])) sumPeriod++;
+    const count = sums.reduce((x,y) => x+y, 0);
+    return {
+      ...data, rows, distance, tapePeriod:primitive(tape).unit.length, at, sums, sumPeriod, count,
+      torsion:gcd(alpha, beta), preserving:scale / gcd(tape.length, scale)
+    };
+  }
+
+  function cycles(size, shift) {
+    const count = gcd(size, shift);
+    return Array.from({length:count}, (_, start) => {
+      const cycle = [];
+      let i = start;
+      do {
+        cycle.push(i + 1);
+        i = mod(i - shift, size);
+      } while (i !== start);
+      return cycle;
+    });
+  }
+
+  // Translation by one entire table identifies fibers. Its two coordinates
+  // determine the partitions, the swallow permutations and the group.
+  function quotient(scroll, k) {
+    if (!Number.isSafeInteger(k) || k < 1) throw RangeError('Use a positive integer frequency.');
+    const { alpha, beta, scale, tape, origin, at } = scroll;
+    const end = origin + k * tape.length;
+    const { a, b, pos } = at(end);
+    const A = gcd(alpha, a), B = gcd(beta, b);
+    const count = scroll.count * k;
+    // Relation lattice in generator coordinates (s,c) has basis
+    // (beta,-alpha) and (x,y). Compute invariant factors by Smith form.
+    const x = b + beta * ((end - pos) / scale), y = a;
+    const d = gcd(gcd(alpha, beta), gcd(Math.abs(x), y));
+    return {
+      k, alpha:A, beta:B, count, rows:k * scroll.period,
+      degree:alpha/A, coDegree:beta/B, length:count/A, coLength:count/B,
+      slither:primitive(scroll.slither.word.slice(0, B)),
+      coSlither:primitive(scroll.coSlither.word.slice(0, A)),
+      swallow:cycles(alpha, a), coSwallow:cycles(beta, b),
+      factors:d === 1 ? [count] : [d, count/d], relation:[x,y],
+      sums:scroll.sums.map(t => t*k), preserving:A === alpha && B === beta
+    };
+  }
+
+  // A scale interval is half-open. Only the finite quotient identifies
+  // the end of the displayed tape with its beginning.
+  function scaleWindow(s, start, q=null) {
+    const length = q ? q.rows*s.n : Infinity;
+    const stop = start+s.scale;
+    const turns = Math.floor(s.scale/length);
+    const remainder = s.scale%length;
+    const distance = i => q ? mod(i-start,length) : i-start;
+    return {
+      start, stop, endpoint:q ? stop%length : stop,
+      periods:Math.floor(stop/s.tape.length)+1,
+      turns, remainder,
+      inRemainder(i) {
+        const d = distance(i);
+        return d>=0 && d<remainder;
+      }
+    };
+  }
+
+  const api = { cycle, analyze, summarize, quotient, scaleWindow, primitive, mod, gcd };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.SnakeMath = api;
+})(globalThis);
+</script>
+<script>
+/* SVG tiles keep the same geometry for the screen, print and vector export. */
+(function (root) {
+  'use strict';
+  const { mod } = SnakeMath;
+  const colors = [
+    ['#d1322a','#115ab7','#00886d','#9a38a0','#c47105','#277c92','#6453d1','#c13f7d','#66841b','#7c5144'],
+    ['#b32470','#008358','#c37000','#8139be','#d13924','#3057c8','#007f92','#638212','#b54e1d','#455293',
+      '#877112','#c42568','#467459','#9e4c35','#245687','#9973bf','#588817','#bd4356','#426986']
+  ];
+  function color(family, id) {
+    return colors[family][id % colors[family].length];
+  }
+  const fiberInks = ['#b51e46','#065bbf','#007a49','#9941ba','#bd5704','#007988',
+    '#5142ae','#ad287e','#5c7708','#80462e','#293d71','#ad361b'];
+  function fiberInk(id) {
+    if(id<fiberInks.length) return fiberInks[id];
+    return `hsl(${(id*137.508)%360},${62+id%4*8}%,${28+id%5*4}%)`;
+  }
+  const familyFont = "Georgia, 'Times New Roman', serif";
+  const digitFont = "'Avenir Next', 'Segoe UI', Arial, sans-serif";
+  function layout(view, available, zoom) {
+    const { scroll:s, rows, sums } = view;
+    const size = zoom / 100;
+    const left = 44 + 9 * String(rows-1).length;
+    const minimum = Math.max(21, 7 + String(Math.max(...sums)).length * 10);
+    const dx = Math.max(minimum, Math.min(68, Math.floor((available - left - 6) / s.n))) * size;
+    const dy = Math.round((dx/size < 37 ? 34 : 43)*size);
+    const margin = left * size, right = margin + dx*s.n;
+    return { dx, dy, margin, right, size, width:right + size*6, height:dy*rows,
+      top:Math.round(44*size), bottom:Math.round(47*size) };
+  }
+
+  function box(width, height, content, cls='') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="${cls}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="${familyFont}" text-anchor="middle">${content}</svg>`;
+  }
+
+  function band(view, l, header) {
+    const {width,margin,right,dx,size,top,bottom} = l;
+    const h = header ? top : bottom;
+    const y = header ? h - 1 : 1;
+    const base = (header ? 0.59 : 0.61) * h;
+    const font = header ? Math.min(19,dx/size*.64) : Math.min(17,dx/size*.66);
+    let str = `<rect width="100%" height="${h}" fill="white"/>
+      <path d="M${6*size} ${y} H${right}" stroke="#acbab2" stroke-width="1"/>
+      <text x="${margin-21*size}" y="${base}" fill="#214939" font-size="${20*size}" font-style="${header?'italic':'normal'}">${header?'x':'Σ'}</text>`;
+    str += `<g fill="#344d42" font-size="${font*size}">`;
+    for (let j=0; j<view.scroll.n; j++) {
+      const x = margin + dx*(j+.5);
+      if (header) {
+        str += `<text x="${x}" y="${base}"><tspan font-style="italic">v</tspan><tspan dy="${4*size}" font-size="${.68*font*size}">${j+1}</tspan></text>`;
+      } else {
+        str += `<text x="${x}" y="${base}" font-family="${digitFont}" font-weight="500">${view.sums[j]}</text>`;
+      }
+    }
+    return str + '</g>';
+  }
+
+  // Draw only the outside edges of the union of the included cells. Check
+  // neighbors across tile boundaries, but never join the two sides of a row.
+  function outline(view, l, first, end) {
+    const { window:w, rows, scroll:{n} } = view;
+    if (!w) return '';
+    const {dx,dy,margin,size} = l;
+    const included = i => i>=0 && i<rows*n && w.inRemainder(i);
+    let edges='', shade='', rings='';
+    const stroke=2*size;
+    for(let row=first;row<end;row++) {
+      const y=(row-first)*dy;
+      const y0=y+(row===0?stroke/2:0), y1=y+dy-(row===rows-1?stroke/2:0);
+      for(let j=0;j<n;j++) {
+        const i=row*n+j, x=margin+j*dx;
+        if(included(i)) {
+          if (j===0 || !included(i-1)) edges+=`M${x} ${y0}V${y1}`;
+          if (j===n-1 || !included(i+1)) edges+=`M${x+dx} ${y0}V${y1}`;
+          if (!included(i-n)) edges+=`M${x} ${y0}h${dx}`;
+          if (!included(i+n)) edges+=`M${x} ${y1}h${dx}`;
+        } else if (w.remainder) {
+          shade+=`M${x} ${y}h${dx}v${dy}h-${dx}Z`;
+          if (i===w.endpoint) {
+            const r=Math.min(dx,dy)*.403;
+            shade+=`M${x+dx/2-r} ${y+dy/2}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+          }
+        }
+        if(i===w.start || i===w.endpoint) {
+          const dash=i===w.endpoint?` stroke-dasharray="${3*size} ${3*size}"`:'';
+          rings+=`<circle cx="${x+dx/2}" cy="${y+dy/2}" r="${Math.min(dx,dy)*.403}"${dash}/>`;
+        }
+      }
+    }
+    return `<g pointer-events="none"><path fill="white" fill-rule="evenodd" fill-opacity="${w.turns ? .23 : .54}" d="${shade}"/>
+      <g fill="none" stroke="#12513e" stroke-width="${stroke}" stroke-linecap="round">
+        <path d="${edges}" stroke="white" stroke-width="${stroke*2}"/>
+        <path d="${edges}"/>${rings}
+      </g></g>`;
+  }
+
+  function body(view, l, first, end, exporting=false) {
+    const { scroll:s, rows, highlight, ribbons, selected, trace, q } = view;
+    const { n, at, live, period } = s;
+    const { dx,dy,margin,right,size } = l;
+    const both = highlight === 'both';
+    const enabled = [both || highlight === 's', both || highlight === 'c'];
+    const counts = [q?.alpha ?? s.alpha, q?.beta ?? s.beta];
+    const cell = Math.min(dx,dy);
+    const dim = trace !== null;
+    const ids = i => {
+      const f = at(i);
+      return [f.a % counts[0], f.b % counts[1]];
+    };
+    const pinned = dim ? ids(trace) : [];
+    const paths = counts.map(count => Array(count).fill(''));
+    const font = Math.min(23*size,cell*.63);
+    let lines = '', labels = '', digits = '', bands = '';
+    const h = (end-first)*dy;
+    // Edges are drawn in the universal scroll. At a side seam their
+    // horizontal translates acquire a one-row offset in the other direction.
+    for (let row=first-2; row<end+2; row++) {
+      const y = (row-first+.5)*dy;
+      const visible = row>=first && row<end;
+      if (visible) {
+        if (row && row%period === 0) {
+          lines += `<path d="M${5*size} ${y-dy/2+.5} H${right}" stroke="#c1c9c5" stroke-width="1"/>`;
+        }
+        const active = !exporting && row === selected;
+        const ink = active ? '#14614b' : '#52605b';
+        labels += `<text x="${margin-9*size}" y="${y+6*size}" text-anchor="end" font-size="${19*size}" fill="${ink}" font-weight="${active?700:400}"><tspan font-style="italic">x</tspan><tspan dy="${-8*size}" font-size="${12*size}">(${row})</tspan></text>`;
+        if (active) labels += `<rect x="${2*size}" y="${y-8*size}" width="${3*size}" height="${16*size}" rx="${1.5*size}" fill="${ink}"/>`;
+      }
+      for (let j=0; j<n; j++) {
+        const i = row*n+j;
+        const x = margin + (j+.5)*dx;
+        const on = live(i);
+        const classes = on && ids(i);
+        if (on && ribbons && highlight !== 'none') {
+          for (const f of [0,1]) {
+            if (!enabled[f]) continue;
+            const id = classes[f];
+            const delta = (f===0 ? s.s(i) : s.c(i)) - i;
+            const dr = f===0 ? (delta===s.distance+1 ? 0 : 1) : 2;
+            const dc = delta - n*dr;
+            const edge = (x0,y0) => `M${x0} ${y0}l${dc*dx} ${dr*dy}`;
+            paths[f][id] += edge(x,y);
+            if (j+dc>=n) paths[f][id] += edge(x-n*dx,y+dy);
+            if (j+dc<0) paths[f][id] += edge(x+n*dx,y-dy);
+          }
+        }
+        if (!visible) continue;
+        let style='';
+        if (on) {
+          const match = !dim || (view.fibers ? classes.every((id,f)=>id===pinned[f])
+            : enabled.some((yes, f) => yes && classes[f]===pinned[f]));
+          const f = enabled[0] ? 0 : 1;
+          const fiber = classes[0]*counts[1]+classes[1];
+          const ink = view.fibers ? fiberInk(fiber) : (!both && enabled[f]) ? color(f,classes[f]) : '#101312';
+          if (view.fibers && match) {
+            const r=cell*.36;
+            digits+=`<circle cx="${x}" cy="${y}" r="${r}" fill="white" fill-opacity=".88"/>
+              <circle cx="${x}" cy="${y}" r="${r}" fill="${ink}" fill-opacity=".14"/>`;
+            style=` data-fiber="${classes[0]+1},${classes[1]+1}"`;
+          }
+          style += ` fill="${match?ink:'#aab3b0'}" font-weight="700"`;
+          if (trace===i) digits += `<circle cx="${x}" cy="${y}" r="${cell*.419}" fill="none" stroke="#1c3129" stroke-width="${1.6*size}"/>`;
+        }
+        digits += `<text x="${x}" y="${y}"${style}>${on?1:0}</text>`;
+      }
+    }
+    for(const f of [0,1]) {
+      paths[f].forEach((path,id) => {
+        if (!path) return;
+        const opacity = dim ? (pinned[f]===id ? .37 : .038) : (both ? .205 : .17);
+        bands += `<path d="${path}" stroke="${color(f,id)}" stroke-opacity="${opacity}"/>`;
+      });
+    }
+    return `<svg x="${margin}" y="0" width="${right-margin}" height="${h}" overflow="hidden">
+      <g transform="translate(${-margin} 0)" fill="none" stroke-width="${cell*.67}" stroke-linecap="round">${bands}</g></svg>
+      ${lines}${labels}<g font-family="${digitFont}" font-size="${font}" fill="#a3aaa8" dominant-baseline="central">${digits}</g>
+      ${outline(view,l,first,end)}`;
+  }
+
+  function graphic(view) {
+    const l = layout(view, Math.min(1800, 75+view.scroll.n*60), 100);
+    return box(l.width, l.height+l.top+l.bottom, `<rect width="100%" height="100%" fill="white"/>
+      ${band(view,l,true)}<g transform="translate(0 ${l.top})">${body(view,l,0,view.rows,true)}</g>
+      <g transform="translate(0 ${l.top+l.height})">${band(view,l,false)}</g>`);
+  }
+
+  function mount(port, onPick) {
+    let view, l, tile, first, end, frame, scrollScale;
+    function updateTile(force=false) {
+      const offset = port.scrollTop * scrollScale;
+      const from = Math.max(0,Math.floor(offset/l.dy)-6);
+      const to = Math.min(view.rows,Math.ceil((offset+port.clientHeight)/l.dy)+6);
+      if (!force && from===first && to===end && scrollScale===1) return;
+      first = from;
+      end = to;
+      tile.style.top = (first*l.dy + port.scrollTop - offset)+'px';
+      tile.innerHTML = box(l.width, l.dy*(end-first), body(view,l,first,end));
+    }
+    function render(next, reset=false) {
+      view = next;
+      port.removeAttribute('title');
+      const scrollRow = reset || !l ? 0 : port.scrollTop*scrollScale/l.dy;
+      l = layout(view,port.clientWidth-10,view.zoom);
+      const limit = Math.max(8, Math.floor((window.innerHeight*.65-l.top-l.bottom)/l.dy));
+      const visible = view.rows<=14 && view.zoom<=100 ? view.rows : limit;
+      port.style.setProperty('--limit',(l.top+l.bottom+visible*l.dy)+'px');
+      // Keep the scroll spacer below browser layout size limits at high zoom.
+      const spacer = Math.min(12000000,l.height);
+      port.innerHTML = `<div class="grid" style="width:${l.width}px">
+        ${box(l.width,l.top,band(view,l,true),'columns')}
+        <div class="paper" style="height:${spacer}px"><div class="tile"></div><div class="hover-row" hidden></div></div>
+        ${box(l.width,l.bottom,band(view,l,false),'sum')}</div>`;
+      tile = port.querySelector('.tile');
+      scrollScale = 1+(l.height-spacer)/Math.max(1,port.scrollHeight-port.clientHeight);
+      port.scrollTop = scrollRow*l.dy/scrollScale;
+      if (reset) port.scrollLeft = 0;
+      port.setAttribute('aria-label', `${view.q?'Orbit table':'Scroll'}, ${view.rows} rows, ${view.scroll.n} columns. Column sums ${view.sums.join(', ')}`);
+      updateTile(true);
+    }
+    port.addEventListener('scroll', () => {
+      tile.nextElementSibling.hidden = true;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(()=>updateTile());
+    });
+    const resize = new ResizeObserver(() => { if(view) render(view); });
+    resize.observe(port);
+    function point(event) {
+      const box = tile.getBoundingClientRect();
+      const row = first+Math.floor((event.clientY-box.top)/l.dy);
+      const col = Math.floor((event.clientX-box.left-l.margin)/l.dx);
+      if (event.clientY < port.getBoundingClientRect().top+l.top ||
+          event.clientY > port.getBoundingClientRect().top+port.clientHeight-l.bottom ||
+          row<0 || row>=view.rows) return null;
+      return {row,col};
+    }
+    port.addEventListener('click', event => {
+      const p=point(event);
+      if(p) onPick(p.row,p.col);
+    });
+    port.addEventListener('pointermove',event=>{
+      const hover = tile.nextElementSibling;
+      const p=point(event);
+      hover.hidden = !p || event.pointerType==='touch';
+      if((view.fibers || view.window) && p && p.col>=0 && p.col<view.scroll.n) {
+        const i=p.row*view.scroll.n+p.col;
+        const pair=view.scroll.at(i), counts=view.q||view.scroll;
+        const path=view.q?'ouroboros':'snake';
+        const names=pair ? ` · ${path} ${pair.a%counts.alpha+1} · co-${path} ${pair.b%counts.beta+1}` : '';
+        port.title=`Entry ${i+1}${names}`;
+      } else port.removeAttribute('title');
+      if(p) {
+        hover.style.top = (parseFloat(tile.style.top)+(p.row-first)*l.dy)+'px';
+        hover.style.height = l.dy+'px';
+      }
+    });
+    port.addEventListener('pointerleave',()=>{ tile.nextElementSibling.hidden=true; });
+    function reveal(row,col) {
+      const top = row*l.dy, remaining = port.clientHeight-l.top-l.bottom;
+      if(top<port.scrollTop*scrollScale) port.scrollTop=top/scrollScale;
+      else if(top+l.dy>port.scrollTop*scrollScale+remaining) port.scrollTop=(top+l.dy-remaining)/scrollScale;
+      if(col!==undefined) {
+        const left=l.margin+col*l.dx;
+        if(left<port.scrollLeft) port.scrollLeft=col===0 ? 0 : left;
+        else if(left+l.dx>port.scrollLeft+port.clientWidth) port.scrollLeft=left+l.dx-port.clientWidth;
+      }
+    }
+    return { render, reveal };
+  }
+
+  root.ScrollPlot = { mount, graphic };
+})(globalThis);
+</script>
+<script>
+const OrbitSummary = (() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const pageSize = 100;
+  const columns = [
+    ['id','#','Orbit'], ['rep','Representative'], ['period','Period'],
+    ['alpha','Snakes','Snakes alpha','α'], ['beta','Co-snakes','Co-snakes beta','β'],
+    ['slither','Slither'], ['coSlither','Co-slither'],
+    ['degree','Degree'], ['coDegree','Co-degree'],
+    ['p','Snake scale','Snake scale p','p'], ['q','Co-snake scale','Co-snake scale q','q'],
+    ['scale','Scroll scale','Scroll scale sigma','σ']
+  ];
+
+  // Numeric step labels can be multi-digit. Compare expanded words one
+  // step at a time so exponents and display punctuation never affect order.
+  function compare(a,b) {
+    if (typeof a !== 'object') return a===b ? 0 : a<b ? -1 : 1;
+    const x=a.word, y=b.word;
+    if (typeof x==='string') return compare(x,y);
+    for(let i=0;i<Math.min(x.length,y.length);i++) {
+      if(x[i]!==y[i]) return (Number(x[i])-Number(y[i])) || compare(x[i],y[i]);
+    }
+    return x.length-y.length;
+  }
+
+  function mount({drawWord, wordText, download, num, openScroll}) {
+    const dialog=$('summary'), head=$('summary-head'), body=$('summary-rows'), port=$('summary-port');
+    let graph, current, rows, page, key, direction, timer;
+    head.innerHTML=columns.map(([field,label,full,symbol])=>
+      `<th scope="col"><button data-key="${field}" title="Sort by ${full || label}"><span>${label}${symbol?' <i class="formula">'+symbol+'</i>':''}</span><span aria-hidden="true" class="sort-arrow"></span></button></th>`
+    ).join('');
+
+    function markCurrent() {
+      body.querySelector('[aria-current]')?.removeAttribute('aria-current');
+      const match=body.querySelector(`[data-id="${current}"]`);
+      match?.setAttribute('aria-current','true');
+      return match;
+    }
+
+    function showPage(number) {
+      page=number;
+      const start=page*pageSize;
+      const wordCell=w=>`<td class="formula" title="${wordText(w.word)}">${drawWord(w)}</td>`;
+      body.innerHTML=rows.slice(start,start+pageSize).map(r=>
+        `<tr data-id="${r.id}">
+          <td>${num(r.id+1)}</td>
+          <th scope="row"><button aria-label="Open scroll for ${r.rep}">${r.rep}</button></th>
+          <td>${r.period}</td><td>${r.alpha}</td><td>${r.beta}</td>
+          ${wordCell(r.slither)}${wordCell(r.coSlither)}
+          <td>${r.degree}</td><td>${r.coDegree}</td>
+          <td>${r.p}</td><td>${r.q}</td><td>${r.scale}</td>
+        </tr>`
+      ).join('');
+      markCurrent();
+      $('summary-page').selectedIndex=page;
+      $('summary-prev').disabled=page===0;
+      $('summary-next').disabled=start+pageSize>=rows.length;
+      port.scrollTop=0;
+    }
+
+    function locate() {
+      const target=Math.floor(rows.findIndex(r=>r.id===current)/pageSize);
+      if(target!==page) showPage(target);
+      const tr=markCurrent();
+      const top=tr.getBoundingClientRect().top-port.getBoundingClientRect().top;
+      if(top<head.offsetHeight || top+tr.offsetHeight>port.clientHeight)
+        port.scrollTop+=top-(port.clientHeight+head.offsetHeight-tr.offsetHeight)/2;
+    }
+
+    function sort(field) {
+      direction=key===field ? -direction : field==='rep' ? -1 : 1;
+      key=field;
+      rows.sort((a,b)=>direction*compare(a[key],b[key]) || a.id-b.id);
+      head.querySelector('[aria-sort]')?.removeAttribute('aria-sort');
+      head.querySelector(`[data-key="${key}"]`).parentNode.setAttribute('aria-sort',direction===1?'ascending':'descending');
+      showPage(0);
+    }
+
+    function busy(on) {
+      $('summary-loading').hidden=!on;
+      port.hidden=$('locate-orbit').hidden=on;
+      $('summary-csv').disabled=on;
+      $('summary-pages').hidden=on || rows.length<=pageSize;
+    }
+
+    function open(g,catalogue,index) {
+      current=index;
+      $('locate-orbit').textContent='Current orbit · '+num(index+1);
+      if(graph===g && rows.length===catalogue.length) {
+        dialog.showModal();
+        locate();
+        return;
+      }
+      graph=g;
+      rows=[];
+      key=null;
+      const count=catalogue.length, pages=Math.ceil(count/pageSize);
+      $('summary-params').innerHTML=`<i>n</i> = ${g.n} ,  <i>d</i> = ${g.distance}`;
+      $('summary-count').textContent=`${num(count)} orbit${count===1?'':'s'} · ${num(catalogue.reduce((sum,o)=>sum+o.size,0))} independent sets`;
+      $('summary-page').replaceChildren(...Array.from({length:pages},(_,i)=>new Option(i+1)));
+      $('summary-total').textContent='of '+pages;
+      busy(true);
+      dialog.showModal();
+      // Large catalogues are computed on demand. Yield between batches
+      // so that Escape and the close button stay responsive.
+      function batch() {
+        if(!dialog.open || g!==graph) return;
+        const until=performance.now()+14;
+        do {
+          const id=rows.length;
+          rows.push(SnakeMath.summarize(g,catalogue[id].rep,id));
+        } while(rows.length<count && performance.now()<until);
+        if(rows.length<count) {
+          timer=setTimeout(batch,0);
+          return;
+        }
+        busy(false);
+        sort('rep');
+        port.scrollLeft=0;
+        locate();
+      }
+      batch();
+    }
+
+    head.onclick=e=>{
+      const button=e.target.closest('button');
+      if(button) sort(button.dataset.key);
+    };
+    body.onclick=e=>{
+      const tr=e.target.closest('tr');
+      if(!tr) return;
+      dialog.close();
+      openScroll(Number(tr.dataset.id));
+    };
+    $('locate-orbit').onclick=locate;
+    $('summary-page').onchange=e=>showPage(e.target.selectedIndex);
+    $('summary-prev').onclick=()=>showPage(page-1);
+    $('summary-next').onclick=()=>showPage(page+1);
+    $('close-summary').onclick=()=>dialog.close();
+    dialog.onclose=()=>clearTimeout(timer);
+    $('summary-csv').onclick=()=>{
+      const lines=[['n','d',...columns.map(([,label,full])=>full || label)].join(',')];
+      for(const r of rows) {
+        const values=columns.map(([field])=>{
+          const v=r[field];
+          if(field==='id') return v+1;
+          if(typeof v==='object') return Array.isArray(v.word) ? v.word.join(' ') : v.word;
+          return v;
+        });
+        lines.push([graph.n,graph.distance,...values].join(','));
+      }
+      download(lines.join('\r\n')+'\r\n','csv','text/csv',`C${graph.n}-d${graph.distance}-orbits.csv`);
+    };
+    return {open};
+  }
+  return {mount};
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const { cycle, analyze, quotient, scaleWindow, primitive, mod } = SnakeMath;
+  const example = '00001010000';
+  const photo = '0000000010000';
+  const lastStarts = new Map();
+  let graph, catalogue, index, scroll, selected, trace;
+  let closed = false, periods = 1, k = 1, zoom = 100, highlight = 'none';
+  let view, scaleStart;
+  const plot = ScrollPlot.mount($('table-port'), pick);
+  const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
+  const math = str => `<span class="formula">${str}</span>`;
+  const sub = (x,i) => `${x}<sub>${i}</sub>`;
+  const pow = (x,i) => i===1 ? x : `${x}<sup>${i}</sup>`;
+  const rowName = row => `<i>x</i><sup>(${row})</sup>`;
+  const z = order => sub('ℤ',order);
+  const num = n => n.toLocaleString('en-US');
+  const tableName = () => sub('𝒯',k);
+  const groupName = () => `<i>G</i>(${closed ? tableName() : '𝒮'})`;
+  const generator = x => `<i class="${closed?'over':''}">${x}</i>`;
+  const wordText = word => Array.isArray(word) ? word.join(' · ') : word;
+  // Compress runs inside the primitive block, then show its degree.
+  // Preserve the chosen starting step, even if the first and last agree.
+  function drawWord({unit, degree}) {
+    let block='';
+    for(let i=0;i<unit.length;) {
+      let j=i+1;
+      while(j<unit.length && unit[j]===unit[i]) j++;
+      if(i && /^\d+$/.test(unit[i-1]) && /^\d+$/.test(unit[i])) block+=' · ';
+      block+=pow(unit[i],j-i);
+      i=j;
+    }
+    return pow(degree>1 && unit.length>1 ? '('+block+')' : block,degree);
+  }
+  const summary = OrbitSummary.mount({ drawWord, wordText, download, num, openScroll(id) {
+    closed=false;
+    setOrbit(id);
+    $('table-port').focus({preventScroll:true});
+  }});
+  $('all-orbits').onclick=()=>summary.open(graph,catalogue,index);
+  const list = items => `<dl>${items.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
+  const rotate = (str, m) => str.slice(m%str.length).concat(str.slice(0,m%str.length));
+  const perm = cycles => cycles.map(c=>'('+c.join(' ')+')').join(' ');
+  const showingScale = () => $('show-scale').checked;
+  const stepCounts = () => closed ? k : showingScale()
+    ? Math.max(periods,scaleWindow(scroll,scaleStart).periods) : periods;
+  const orbitOf = str => {
+    const max = graph.orbit(str).reduce((m,x) => m>x?m:x);
+    return catalogue.findIndex(o => o.rep === max);
+  };
+
+  for (let n=3; n<=29; n++) $('vertices').add(new Option(n,n));
+
+  function changeGraph(n, distance, start) {
+    if (graph) lastStarts.set(graph.n+'-'+graph.distance,scroll.rows[0]);
+    const max=Math.floor(n/2);
+    const d=Math.min(distance,max);
+    graph = cycle(n,d);
+    catalogue = graph.catalogue();
+    $('vertices').value = n;
+    $('distance').replaceChildren(...Array.from({length:max},(_,i)=>new Option(i+1,i+1)));
+    $('distance').value=d;
+    $('distance').disabled=max===1;
+    $('description').textContent=d===1 ? 'Explore the orbits of independent sets under toggling on a cycle.' :
+      `At least ${d} zeros must separate consecutive 1s around the cycle.`;
+    $('step-key').innerHTML=`<b>${d===1?'E':d+1}</b> ${d+1} right <b>D</b> One down, one right<br>`+
+      (d===1 ? '<b>S</b> Two down, one left <b>L</b> Two down, two left' :
+        d===2 ? '<b>S, M, L</b> Two down and 2, 3 or 4 left, respectively.' :
+        `<b>Co-steps</b> Two down. Each number gives the left shift from ${d} to ${2*d}.`);
+    start ??= lastStarts.get(n+'-'+d);
+    if(!start && n===13 && d===2) start=photo;
+    if(!start && scroll && graph.isIndependent(scroll.rows[0])) start=scroll.rows[0];
+    setOrbit(start ? orbitOf(start) : 0, start);
+    if(distance>max) notify(`The largest distance on a cycle of ${n} vertices is ${max}.`);
+  }
+
+  function setOrbit(id, start) {
+    closeMenus();
+    index = id;
+    scroll = analyze(graph.orbit(start || catalogue[index].rep),graph.distance);
+    scaleStart = scroll.origin;
+    selected = showingScale() ? Math.floor(scaleStart/scroll.n) : 0;
+    trace = null;
+    $('current').textContent = catalogue[index].rep;
+    $('current').style.setProperty('--bits',scroll.n);
+    $('rank').textContent = `${num(index+1)} of ${num(catalogue.length)}`;
+    $('orbit-prev').disabled = index===0;
+    $('orbit-next').disabled = index===catalogue.length-1;
+    $('orbit').title = `Representative ${catalogue[index].rep}. First row ${scroll.rows[0]}`;
+    render(true);
+  }
+
+  function pick(row, col) {
+    selected = row;
+    const i = row*scroll.n + col;
+    if (showingScale() && col>=0 && col<scroll.n) return positionScale(i);
+    if ((highlight !== 'none' || view.fibers) && col >= 0 && col < scroll.n && scroll.live(i)) {
+      trace = trace === i ? null : i;
+    } else trace = null;
+    render();
+  }
+
+  function positionScale(i) {
+    scaleStart = closed ? mod(i, k*scroll.tape.length) : Math.max(0,i);
+    selected = Math.floor(scaleStart/scroll.n);
+    trace = null;
+    render();
+    plot.reveal(selected,scaleStart%scroll.n);
+  }
+
+  function scaleControls() {
+    const { window:w, q, fibers } = view;
+    const s=scroll, counts=q||s;
+    $('scale-size').textContent=`σ = ${s.scale}`;
+    $('fiber-count').textContent=fibers ? `(${counts.alpha*counts.beta})` : '';
+    $('scale-tools').hidden=$('scale-details').hidden=!w;
+    if (!w) return;
+    $('scale-prev').disabled=!closed && w.start===0;
+    $('scale-next').disabled=!closed && w.start>=1000*s.tape.length-1;
+    $('scale-reset').disabled=w.start===s.origin;
+    const length=view.rows*s.n;
+    const last=closed ? mod(w.stop-1,length)+1 : w.stop;
+    const wraps=closed && w.stop>length;
+    $('scale-range').textContent=`${num(w.start+1)}${wraps?' ↻ ':' – '}${num(last)}`;
+    const laps=w.turns ? `${w.turns} full lap${w.turns===1?'':'s'} + ${w.remainder} ${w.remainder===1?'entry':'entries'}` :
+      `${s.scale} entries · ${s.alpha*s.beta} live`;
+    const from=num(w.start+1), to=num(w.endpoint+1);
+    const expr = s.live(w.start)
+      ? `${pow(generator('s'),s.beta)}(${from}) = ${pow(generator('c'),s.alpha)}(${from}) = ${to}`
+      : `${sub('<i>X</i>',from)} = ${sub('<i>X</i>',to)} = 0`;
+    $('scale-details').innerHTML=`<span>${laps}</span>${math(expr)}`;
+  }
+
+  function move(delta) {
+    selected=mod(selected+delta,view.rows);
+    trace=null;
+    render();
+    plot.reveal(selected);
+  }
+
+  function drawCycle() {
+    const {n,rows,period,distance:d} = scroll;
+    const bits=rows[selected%period];
+    const nodes=[], points=[], chords=[], active=[];
+    const radius=n>18 ? 118 : 101;
+    const r=Math.min(12.4, .59*radius*Math.sin(Math.PI/n));
+    const extent=radius+r+3;
+    const xy=(j,R)=>[R*Math.sin(2*Math.PI*j/n),-R*Math.cos(2*Math.PI*j/n)];
+    for(let j=0; j<n; j++) {
+      const [x,y]=xy(j,radius);
+      const live=bits[j]==='1';
+      points.push(x+','+y);
+      if(live) active.push(j+1);
+      nodes.push(`<g transform="translate(${x} ${y})" class="${live?'occupied':'vacant'}">
+        <circle r="${r}"/><text y="0.3" font-size="${Math.min(12.6,r*1.1)}" text-anchor="middle" dominant-baseline="central">${j+1}</text></g>`);
+    }
+    // On large cycles a short straight chord runs beneath the intervening
+    // vertex. Bow it toward the center to leave the edge visible.
+    for(const {a,b,gap} of graph.edges) {
+      if(gap===1) continue;
+      const mid=radius*Math.cos(Math.PI*gap/n);
+      const bow=Math.max(0,mid-(radius-r-8-3*(gap-2)));
+      const segment=bow ? `Q${xy(a+gap/2,mid-2*bow)} ${points[b]}` : 'L'+points[b];
+      chords.push(`<path data-gap="${gap}" d="M${points[a]}${segment}"/>`);
+    }
+    $('graph-type').textContent=d===1?'Cycle graph':'Cycle power';
+    $('cycle-name').innerHTML=pow(sub('<i>C</i>',n),d);
+    $('selected').innerHTML=rowName(selected);
+    $('active-set').textContent=active.length ? '{'+active.join(', ')+'}' : '∅';
+    $('selected-bits').textContent=bits;
+    $('graph').setAttribute('viewBox',`${-extent} ${-extent} ${extent*2} ${extent*2}`);
+    $('graph').setAttribute('aria-label',`Cycle on ${n} vertices with edges through distance ${d}. Row ${selected}. Occupied vertices ${active.join(', ')||'none'}.`);
+    $('graph').innerHTML=`<g class="chords" stroke-opacity="${Math.min(.85,2/d+.14)}">${chords.join('')}</g><polygon points="${points.join(' ')}"/>${nodes.join('')}`;
+    $('edge-key').hidden=d===1;
+    $('added-edges').textContent=d===2?'Distance 2':`Distances 2–${d}`;
+    $('graph').classList.toggle('large',n>=19);
+  }
+
+  function properties() {
+    const s = scroll, q = view.q;
+    $('info-title').textContent=closed?'Table properties':'Scroll properties';
+    const stats = [
+      ['Scroll period '+math('<i>T</i>(𝒮)'),s.period],
+      ['Ticker tape period '+math('<i>T</i>(𝒳)'),s.tapePeriod],
+      ['Sum vector period',s.sumPeriod],
+      ['Scroll scale '+math('σ'),s.scale],
+      ['Column scale',s.scale%s.n]
+    ];
+    if(closed) stats.push(['Rows in '+math(tableName()),num(view.rows)],['Live entries '+math('η'),num(q.count)]);
+    $('stats').innerHTML=list(stats);
+    const factors = closed ? q.factors.map(z).join(' × ') : 'ℤ'+(s.torsion>1?' × '+z(s.torsion):'');
+    const u=generator('s'), v=generator('c');
+    const rel=pow(u,s.beta)+' = '+pow(v,s.alpha);
+    const term=(g,i)=>i ? pow(g,i) : '';
+    const extra=closed?', '+term(u,q.relation[0])+term(v,q.relation[1])+' = 1':'';
+    $('group').innerHTML=`<h3>${closed?'Ouroboros':'Snake'} group</h3>
+      <div class="formula">${groupName()} ≅ ${factors}</div>
+      <div class="presentation formula">⟨${u}, ${v} ∣ ${u}${v} = ${v}${u}, ${rel}${extra}⟩</div>`;
+
+    const anchor=s.at(trace ?? view.window?.start ?? s.origin) || {a:0,b:0};
+    const props=q || s;
+    const words=[primitive(rotate(props.slither.word,anchor.b)), primitive(rotate(props.coSlither.word,anchor.a))];
+    for(const co of [false,true]) {
+      const count = co ? props.beta : props.alpha;
+      const name = co ? $('label-c').textContent : $('label-s').textContent;
+      const sym = co?'β':'α';
+      const quotientLabel=`${groupName()} / ⟨${co?v:u}⟩ ≅ ${z(count)}`;
+      const word=words[Number(co)];
+      const items=[
+        ['Count '+math(closed?sub(`<span class="over">${sym}</span>`,k):sym),count],
+        [co?'Co-slither':'Slither',`<span class="word formula" title="${wordText(word.word)}">${drawWord(word)}</span>`]
+      ];
+      if(q) {
+        items.push([co?'Co-ouroboros degree':'Ouroboros degree',co?q.coDegree:q.degree],
+          ['Cycle length',num(co?q.coLength:q.length)]);
+      } else {
+        items.push([co?'Co-degree':'Degree',word.degree],
+          [co?'Co-snake scale '+math('<i>q</i>'):'Snake scale '+math('<i>p</i>'),co?s.q:s.p]);
+      }
+      const motif=co?'M3 4L14 14L25 4L36 14':'M3 14L14 4L25 4L36 14';
+      const points=co?[4,14,4,14]:[14,4,4,14];
+      const mark=`<svg class="motif" viewBox="0 0 39 18" aria-hidden="true"><path d="${motif}"/>${points.map((y,i)=>`<circle cx="${3+i*11}" cy="${y}" r="2.75"/>`).join('')}</svg>`;
+      $(co?'cosnakes':'snakes').innerHTML=`<h2>${mark}${name}</h2>${list(items)}
+        <div class="quotient"><span>Cyclic quotient group</span>${math(quotientLabel)}</div>`;
+    }
+    $('merge').hidden=!closed;
+    if (q) {
+      $('merge').innerHTML=`<div class="card-head"><h2>Closing the scroll</h2>
+        <button id="preserve" ${k===s.preserving?'disabled':''}>Smallest color-preserving table · <i>k</i> = ${s.preserving}</button></div>
+        <p>${q.preserving ? 'This table preserves every path color.' : 'Some paths merge as the bottom wraps to the top.'}</p>
+        ${list([['Swallow',math(perm(q.swallow))],['Co-swallow',math(perm(q.coSwallow))]])}`;
+      $('preserve').onclick=()=>setAmount(s.preserving);
+    }
+  }
+
+  function render(reset=false) {
+    const q=closed ? quotient(scroll,k) : null;
+    if (q) scaleStart%=q.rows*scroll.n;
+    const rows=scroll.period*stepCounts();
+    if (selected>=rows) selected%=scroll.period;
+    if (trace!==null && trace>=rows*scroll.n) trace=null;
+    view={ scroll, q, rows, selected, trace, zoom, highlight, ribbons:$('ribbons').checked, sums:q?q.sums:scroll.sums,
+      window:showingScale()?scaleWindow(scroll,scaleStart,q):null, fibers:$('show-fibers').checked };
+    scaleControls();
+    $('open-scroll').setAttribute('aria-pressed',!closed);
+    $('closed-table').setAttribute('aria-pressed',closed);
+    $('amount-label').innerHTML=closed?'Frequency <i>k</i>':'Periods';
+    // A start near the end of the longest scroll can need extra periods.
+    $('amount').max=Math.max(1000,stepCounts());
+    $('amount').value=stepCounts();
+    $('fewer').disabled=stepCounts()<=(view.window && !closed ? Math.ceil((scroll.scale+1)/scroll.tape.length) : 1);
+    $('more').disabled=stepCounts()>=+$('amount').max;
+    $('normal').textContent=zoom+'%';
+    $('smaller').disabled=zoom<=60;
+    $('bigger').disabled=zoom>=180;
+    $('label-s').textContent=closed?'Ouroboroi':'Snakes';
+    $('label-c').textContent=closed?'Co-ouroboroi':'Co-snakes';
+    $('start').disabled=selected%scroll.period===0;
+    $('ribbon-switch').hidden=highlight==='none'||highlight==='both';
+    $('clear-path').hidden=trace===null;
+    const f = trace===null ? null : scroll.at(trace);
+    if(view.window) {
+      $('instructions').textContent='Click any digit to move the scale. The dashed circle is excluded.';
+    } else if(f) {
+      const names=[];
+      if(view.fibers || highlight!=='c') names.push((closed?'Ouroboros ':'Snake ')+(1+f.a%(q||scroll).alpha));
+      if(view.fibers || highlight!=='s') names.push((closed?'Co-ouroboros ':'Co-snake ')+(1+f.b%(q||scroll).beta));
+      $('instructions').textContent=`(${Math.floor(trace/scroll.n)}, ${trace%scroll.n+1}) · ${names.join(' · ')}`;
+    } else {
+      $('instructions').textContent=view.fibers?'Select a 1 to isolate its fiber.':highlight==='none'?'Select a row to see its independent set on the cycle.':'Select a 1 to trace its path'+(highlight==='both'?'s.':'.');
+    }
+    if(highlight==='both') view.ribbons=true;
+    drawCycle();
+    properties();
+    plot.render(view,reset);
+  }
+
+  function setAmount(val) {
+    if(!Number.isInteger(val) || val<1 || val>+$('amount').max) {
+      $('amount').value=stepCounts();
+      notify('Choose a whole number from 1 to 1,000.');
+      return;
+    }
+    if(closed) k=val;
+    else {
+      periods=val;
+      if(showingScale() && stepCounts()>val) {
+        scaleStart=Math.max(0,val*scroll.tape.length-scroll.scale-1);
+        if(stepCounts()>val) notify('Showing enough periods for the full scale and its endpoint.');
+        selected=Math.floor(scaleStart/scroll.n);
+      }
+    }
+    render();
+    plot.reveal(selected);
+  }
+
+  function setMode(finite) {
+    if(closed===finite) return;
+    closed=finite;
+    render();
+    plot.reveal(selected);
+  }
+
+  function reset() {
+    closed=false;
+    zoom=100;
+    k=periods=1;
+    highlight='none';
+    document.querySelector('[value=none]').checked=true;
+    $('show-scale').checked=$('show-fibers').checked=false;
+    $('ribbons').checked=true;
+    changeGraph(11,1,example);
+  }
+
+  $('vertices').onchange=()=>changeGraph(+$('vertices').value,graph.distance);
+  $('distance').onchange=()=>changeGraph(graph.n,+$('distance').value);
+  $('photo-example').onclick=()=>{
+    $('guide').close();
+    closed=false;
+    periods=1;
+    zoom=100;
+    highlight='both';
+    document.querySelector('[value=both]').checked=true;
+    $('show-scale').checked=$('show-fibers').checked=false;
+    changeGraph(13,2,photo);
+  };
+  $('orbit-next').onclick=()=>setOrbit(index+1);
+  $('orbit-prev').onclick=()=>setOrbit(index-1);
+  $('open-scroll').onclick=()=>setMode(false);
+  $('closed-table').onclick=()=>setMode(true);
+  $('amount').onchange=()=>setAmount($('amount').valueAsNumber);
+  $('amount').onkeydown=e=>{ if(e.key==='Enter') $('amount').blur(); };
+  $('fewer').onclick=()=>setAmount(stepCounts()-1);
+  $('more').onclick=()=>setAmount(stepCounts()+1);
+  $('reset-fig').onclick=reset;
+  $('row-prev').onclick=()=>move(-1);
+  $('row-next').onclick=()=>move(1);
+  $('start').onclick=()=>setOrbit(index,scroll.rows[selected%scroll.period]);
+  $('clear-path').onclick=()=>{ trace=null;render(); };
+  document.querySelectorAll('[name=highlight]').forEach(el=>el.onchange=()=>{
+    highlight=el.value;
+    trace=null;
+    render();
+  });
+  $('ribbons').onchange=()=>render();
+  $('show-fibers').onchange=()=>{ trace=null;render(); };
+  $('show-scale').onchange=()=>{
+    if(showingScale()) positionScale(scroll.origin);
+    else { render(); plot.reveal(selected); }
+  };
+  $('scale-prev').onclick=()=>positionScale(scaleStart-1);
+  $('scale-next').onclick=()=>positionScale(scaleStart+1);
+  $('scale-reset').onclick=()=>positionScale(scroll.origin);
+  $('smaller').onclick=()=>{ zoom-=10;render(); };
+  $('normal').onclick=()=>{ zoom=100;render(); };
+  $('bigger').onclick=()=>{ zoom+=10;render(); };
+  $('table-port').onkeydown=e=>{
+    if(showingScale() && (e.key==='ArrowLeft'||e.key==='ArrowRight')) {
+      e.preventDefault();
+      $(e.key==='ArrowLeft'?'scale-prev':'scale-next').click();
+      return;
+    }
+    if(['ArrowUp','ArrowDown','Home','End'].includes(e.key)) {
+      e.preventDefault();
+      move(e.key==='Home'?-selected:e.key==='End'?view.rows-1-selected:e.key==='ArrowUp'?-1:1);
+    }
+  };
+  function expand(on) {
+    document.body.classList.toggle('expanded',on);
+    $('focus').setAttribute('aria-pressed',on);
+    $('focus').title=on?'Restore layout':'Expand table';
+    $('focus').setAttribute('aria-label',$('focus').title);
+    $('focus').innerHTML=icon(on?'shrink':'expand');
+    plot.render(view);
+    plot.reveal(selected);
+  }
+  $('focus').onclick=()=>expand(!document.body.classList.contains('expanded'));
+  $('help').onclick=()=>$('guide').showModal();
+  $('close-guide').onclick=()=>$('guide').close();
+
+  // Filter by any substring of the representative. A full independent set
+  // can also find its orbit, even when it is not the representative.
+  let matches=[], cursor=0, rendered=0;
+  function closeMenus() {
+    $('picker').hidden=$('exports').hidden=true;
+    $('orbit').setAttribute('aria-expanded',false);
+    $('save-btn').setAttribute('aria-expanded',false);
+  }
+  function moreOptions() {
+    const slice=matches.slice(rendered,rendered+100);
+    const html=slice.map(({id,start},offset)=>{
+      const {rep,size}=catalogue[id];
+      const i=offset+rendered;
+      return `<div id="option-${i}" data-index="${i}" role="option" aria-selected="${id===index}">
+        <span>${start||rep}</span><small>${size} rows</small></div>`;
+    }).join('');
+    rendered+=slice.length;
+    $('options').insertAdjacentHTML('beforeend',html);
+  }
+  function pointOption(pos) {
+    $('options').querySelector('.cursor')?.classList.remove('cursor');
+    if(!matches.length) {
+      $('search').removeAttribute('aria-activedescendant');
+      return;
+    }
+    cursor=Math.min(matches.length-1,Math.max(0,pos));
+    while(rendered<=cursor) moreOptions();
+    const item=$('option-'+cursor);
+    item.classList.add('cursor');
+    $('search').setAttribute('aria-activedescendant',item.id);
+    const list=$('options');
+    if(item.offsetTop<list.scrollTop) list.scrollTop=item.offsetTop;
+    if(item.offsetTop+item.offsetHeight>list.scrollTop+list.clientHeight)
+      list.scrollTop=item.offsetTop+item.offsetHeight-list.clientHeight;
+  }
+  function filter() {
+    const term=$('search').value.trim().replace(/[\[\](),\s]/g,'');
+    let message='';
+    if(graph.isIndependent(term)) {
+      const id=orbitOf(term);
+      matches=[{id,start:term}];
+      message=`Orbit ${num(id+1)} · Open with this first row`;
+    } else {
+      matches=[];
+      catalogue.forEach(({rep},id)=>{ if(rep.includes(term)) matches.push({id}); });
+      message=matches.length ? `${num(matches.length)} orbit${matches.length===1?'':'s'} · ${scroll.n} vertices` :
+        term.length===scroll.n ? `Separate 1s by at least ${graph.distance} zero${graph.distance===1?'':'s'}, including across the ends.` : `No matches. Paste a valid ${scroll.n}-digit set.`;
+    }
+    $('feedback').textContent=message;
+    $('options').replaceChildren();
+    rendered=0;
+    moreOptions();
+    pointOption(term?0:index);
+  }
+  function choose(i) {
+    if(!matches[i]) return;
+    const {id,start}=matches[i];
+    setOrbit(id,start);
+    $('orbit').focus();
+  }
+  $('orbit').onclick=()=>{
+    const open=$('picker').hidden;
+    closeMenus();
+    if(!open) return;
+    $('picker').hidden=false;
+    $('orbit').setAttribute('aria-expanded',true);
+    $('search').value='';
+    filter();
+    $('search').focus();
+  };
+  $('search').oninput=filter;
+  $('search').onkeydown=e=>{
+    if(e.key==='ArrowUp'||e.key==='ArrowDown') {
+      e.preventDefault();
+      pointOption(cursor+(e.key==='ArrowUp'?-1:1));
+    } else if(e.key==='Enter') {
+      e.preventDefault();
+      choose(cursor);
+    }
+  };
+  $('options').onscroll=()=>{
+    const el=$('options');
+    if (rendered<matches.length && el.scrollTop+el.clientHeight>=el.scrollHeight-60) moreOptions();
+  };
+  $('options').onclick=e=>{
+    const option=e.target.closest('[data-index]');
+    if(option) choose(+option.dataset.index);
+  };
+  $('save-btn').onclick=()=>{
+    const open=$('exports').hidden;
+    closeMenus();
+    $('exports').hidden=!open;
+    $('save-btn').setAttribute('aria-expanded',open);
+  };
+  document.addEventListener('pointerdown',e=>{ if(!e.target.closest('.anchor')) closeMenus(); });
+  document.addEventListener('focusin',e=>{ if(!e.target.closest('.anchor')) closeMenus(); });
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||$('guide').open||$('summary').open) return;
+    if(!$('picker').hidden) { closeMenus(); $('orbit').focus(); }
+    else if(!$('exports').hidden) { closeMenus(); $('save-btn').focus(); }
+    else if(document.body.classList.contains('expanded')) expand(false);
+    else if(trace!==null) { trace=null; render(); }
+  });
+
+  let noticeTimer;
+  function notify(text) {
+    $('notice').textContent=text;
+    $('notice').hidden=false;
+    clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(()=>$('notice').hidden=true,3600);
+  }
+  function download(content,format,mime,filename) {
+    closeMenus();
+    const el=document.createElement('a');
+    el.href=URL.createObjectURL(new Blob([content],{type:mime}));
+    el.download=filename || `C${scroll.n}-d${scroll.distance}-${scroll.rows[0]}-${closed?'table':'scroll'}-${stepCounts()}.${format}`;
+    el.click();
+    setTimeout(()=>URL.revokeObjectURL(el.href),30000);
+  }
+  $('svg-download').onclick=()=>{
+    if(view.rows>3000) {
+      closeMenus();
+      return notify('For SVG, reduce the table to 3,000 rows or fewer. CSV and JSON are available for larger tables.');
+    }
+    download(ScrollPlot.graphic(view),'svg','image/svg+xml');
+  };
+  $('csv-download').onclick=()=>{
+    const data=['row,'+Array.from({length:scroll.n},(_,i)=>'v'+(i+1)).join(',')];
+    const rows=scroll.rows.map(row=>row.split('').join(','));
+    for(let i=0;i<view.rows;i++) data.push(i+','+rows[i%scroll.period]);
+    download(data.join('\r\n')+'\r\n','csv','text/csv');
+  };
+  $('data-download').onclick=()=>{
+    const {tape,...data}=scroll;
+    const result={representative:catalogue[index].rep,periodsShown:stepCounts(),scroll:data,table:view.q};
+    if(view.window) {
+      const {start,stop,endpoint,turns,remainder}=view.window;
+      result.scaleWindow={start,stop,endpoint,turns,remainder};
+    }
+    download(JSON.stringify(result,null,2),'json','application/json');
+  };
+  reset();
+})();
+</script>
+</body>
+</html>
