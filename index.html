@@ -12,6 +12,7 @@
   <script defer src="scroll.js"></script>
   <script defer src="definitions.js"></script>
   <script defer src="orbit-summary.js"></script>
+  <script defer src="share.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -23,6 +24,7 @@
     <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
     <symbol id="shrink" viewBox="0 0 24 24"><path d="M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6"/></symbol>
     <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="chain" viewBox="0 0 24 24"><path d="M10 14l4-4M9 7l3-3a5.65 5.65 0 0 1 8 8l-3 3M15 17l-3 3a5.65 5.65 0 0 1-8-8l3-3"/></symbol>
     <symbol id="table-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M10 9v11"/></symbol>
     <symbol id="paper" viewBox="0 0 24 24"><path d="M4 3h10l5 5v13H4zM14 3v6h5M8 12h7M8 16h6"/></symbol>
     <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8c-.8.3-1 .9-1 2M12 17h.01"/></symbol>
@@ -44,8 +46,9 @@
         <p id="description">Explore the orbits of independent sets under toggling on a cycle.</p>
       </div>
       <div class="actions">
-        <button class="quiet" id="reset-fig"><svg><use href="#reset"/></svg>Reset to Figure 2</button>
+        <button class="quiet" id="reset-fig" aria-label="Reset to Figure 2"><svg><use href="#reset"/></svg><span>Reset<span class="reset-target"> to Figure 2</span></span></button>
         <button id="all-orbits" aria-haspopup="dialog" aria-controls="summary"><svg><use href="#table-icon"/></svg>All orbits</button>
+        <button id="copy-link" title="Copy a link to the current view"><svg aria-hidden="true"><use href="#chain"/></svg>Copy link</button>
         <div class="anchor">
           <button class="primary" id="save-btn" aria-expanded="false" aria-controls="exports"><svg><use href="#save"/></svg>Export<svg class="small"><use href="#down"/></svg></button>
           <div class="popover" id="exports" hidden>
@@ -201,10 +204,17 @@
     </div>
   </dialog>
 
+  <dialog id="manual-copy" aria-labelledby="copy-title">
+    <div class="card-head"><h2 id="copy-title">Copy link</h2><button id="close-copy" class="square" aria-label="Close copy link">×</button></div>
+    <p id="copy-help">Your browser couldn’t copy automatically. Copy the selected link to share this view.</p>
+    <input type="text" id="share-url" readonly aria-label="Link to this view" aria-describedby="copy-help">
+  </dialog>
+
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="card-head"><h2 id="guide-title">Quick guide</h2><button class="square" id="close-guide" aria-label="Close guide">×</button></div>
     <p>Hover over a dotted term or focus it with Tab for a definition. Click or tap to keep it open. Tap elsewhere or press Escape to dismiss it. In <b>All orbits</b>, use the question marks beside the headings.</p>
     <h3>Follow an orbit</h3>
+    <p><b>Copy link</b> saves the current view in a web address. It includes the starting row, distance, selected row, highlight and trace, scroll periods, table frequency, zoom, ribbons, scale position and fibers. Even in the offline edition the link opens the public app.</p>
     <p>Distance <i>d</i> joins any two vertices at most <i>d</i> steps apart around the cycle. There must be at least <i>d</i> zeros between consecutive 1s, including across the ends. The largest available distance joins every pair of vertices.</p>
     <button id="photo-example">Try the 45-row distance-2 example</button>
     <p>Each row represents an independent set on the cycle. A 1 means that the vertex is occupied. To obtain the next row, toggle vertices 1 through <i>n</i> in order. Remove occupied vertices and add an unoccupied vertex only if its neighbors are unoccupied at that step.</p>

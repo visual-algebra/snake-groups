@@ -56,7 +56,7 @@
 
   for (let n=3; n<=29; n++) $('vertices').add(new Option(n,n));
 
-  function changeGraph(n, distance, start) {
+  function changeGraph(n, distance, start, shared) {
     if (graph) lastStarts.set(graph.n+'-'+graph.distance,scroll.rows[0]);
     const max=Math.floor(n/2);
     const d=Math.min(distance,max);
@@ -75,17 +75,17 @@
     start ??= lastStarts.get(n+'-'+d);
     if(!start && n===13 && d===2) start=photo;
     if(!start && scroll && graph.isIndependent(scroll.rows[0])) start=scroll.rows[0];
-    setOrbit(start ? orbitOf(start) : 0, start);
+    setOrbit(start ? orbitOf(start) : 0, start, shared);
     if(distance>max) notify(`The largest distance on a cycle of ${n} vertices is ${max}.`);
   }
 
-  function setOrbit(id, start) {
+  function setOrbit(id, start, shared) {
     closeMenus();
     index = id;
     scroll = analyze(graph.orbit(start || catalogue[index].rep),graph.distance);
-    scaleStart = scroll.origin;
-    selected = showingScale() ? Math.floor(scaleStart/scroll.n) : 0;
-    trace = null;
+    scaleStart = shared?.scaleStart ?? scroll.origin;
+    selected = shared?.selected ?? (showingScale() ? Math.floor(scaleStart/scroll.n) : 0);
+    trace = shared?.trace ?? null;
     $('current').textContent = catalogue[index].rep;
     $('current').style.setProperty('--bits',scroll.n);
     $('rank').textContent = `${num(index+1)} of ${num(catalogue.length)}`;
@@ -93,6 +93,10 @@
     $('orbit-next').disabled = index===catalogue.length-1;
     $('orbit').title = `Representative ${catalogue[index].rep}. First row ${scroll.rows[0]}`;
     render(true);
+    if(shared) {
+      const entry=trace ?? shared.scaleStart;
+      plot.reveal(selected,entry===null ? undefined : entry%scroll.n);
+    }
   }
 
   function pick(row, col) {
@@ -490,7 +494,7 @@
   document.addEventListener('pointerdown',e=>{ if(!e.target.closest('.anchor')) closeMenus(); });
   document.addEventListener('focusin',e=>{ if(!e.target.closest('.anchor')) closeMenus(); });
   document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||$('guide').open||$('summary').open) return;
+    if(e.key!=='Escape'||document.querySelector('dialog[open]')) return;
     if(!$('picker').hidden) { closeMenus(); $('orbit').focus(); }
     else if(!$('exports').hidden) { closeMenus(); $('save-btn').focus(); }
     else if(document.body.classList.contains('expanded')) expand(false);
@@ -534,5 +538,42 @@
     }
     download(JSON.stringify(result,null,2),'json','application/json');
   };
-  reset();
+  $('copy-link').onclick=async()=>{
+    const url=ScrollShare.link({
+      start:scroll.rows[0],distance:scroll.distance,closed,periods,k,highlight,zoom,selected,trace,
+      ribbons:$('ribbons').checked,fibers:view.fibers,scaleStart:view.window?.start ?? null
+    });
+    try {
+      await navigator.clipboard.writeText(url);
+      notify('Link copied');
+    } catch {
+      $('share-url').value=url;
+      $('manual-copy').showModal();
+      $('share-url').focus();
+      $('share-url').select();
+    }
+  };
+  $('share-url').onclick=()=>$('share-url').select();
+  $('close-copy').onclick=()=>$('manual-copy').close();
+
+  function loadLink() {
+    if(!location.hash) return reset();
+    const state=ScrollShare.read(location.hash,SnakeMath);
+    if(!state) {
+      reset();
+      notify('Unable to open this link. Showing Figure 2.');
+      return;
+    }
+    ({closed,periods,k,zoom,highlight}=state);
+    document.querySelector(`[name=highlight][value="${highlight}"]`).checked=true;
+    $('show-scale').checked=state.scaleStart!==null;
+    $('show-fibers').checked=state.fibers;
+    $('ribbons').checked=state.ribbons;
+    changeGraph(state.start.length,state.distance,state.start,state);
+  }
+  window.addEventListener('hashchange',()=>{
+    document.querySelector('dialog[open]')?.close();
+    loadLink();
+  });
+  loadLink();
 })();

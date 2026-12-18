@@ -16,6 +16,14 @@ Hover over a dotted label or use Tab to see a definition. Click or tap to keep i
 4. Use the expand icon for a larger view. The arrow keys move between rows when the table is focused. Home and End select the first and last rows. Escape exits the expanded view.
 5. Export an SVG for slides, a CSV of the displayed rows, or JSON with the orbit and group data. SVG includes the active path highlighting and omits the selected-row marker.
 
+## Share a view
+
+Use **Copy link** beside **Export** to make a snapshot. The link restores the exact first row, distance, scroll or finite view, periods and frequency, selected row, zoom, highlighting, ribbons, trace, fibers, and the starting position of a visible scale. Changes you make later leave the copied link unchanged.
+
+Try [Figure 2 with a scale and fibers](https://visual-algebra.github.io/snake-groups/#x=00001010000&d=1&highlight=both&fibers=1&scale=5) or [the distance-2 example as a two-fold table](https://visual-algebra.github.io/snake-groups/#x=0000000010000&d=2&view=table&k=2&highlight=both&fibers=1&scale=9).
+
+The settings are stored after the `#` in the URL. The starting binary string determines the vertex count, so the link is independent of the orbit menu order. Links from the offline edition also open the public site. If automatic copying is unavailable, the app selects the link for manual copying.
+
 ## Compare orbits
 
 Choose **All orbits** to compare scrolls at the selected size and distance. Select a heading to sort the entire list and select it again to reverse the order. The orbit number always refers to the representative's position in the original menu. The period counts rows in one scroll period. Both words start at the representative's first live entry and sort by their expanded steps. Equal values are ordered by orbit number.
@@ -69,7 +77,7 @@ The scroll extends by whole periods as needed. A finite table keeps its frequenc
 
 ## Development
 
-The browser loads math.js, scroll.js, definitions.js, orbit-summary.js and app.js directly. The dynamics and the step rules are isolated in math.js. The graph and the toggles share the edge list generated for each cycle power. Computations at higher distances are tested over this app's finite range.
+The browser loads math.js, scroll.js, definitions.js, orbit-summary.js, share.js and app.js directly. The dynamics and the step rules are isolated in math.js. The graph and the toggles share the edge list generated for each cycle power. Computations at higher distances are tested over this app's finite range.
 
 Run the math tests with Node.js and regenerate the portable edition after editing the source.
 

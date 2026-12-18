@@ -333,7 +333,10 @@ dialog p, .key { font-size: 14px; line-height: 1.55; margin-top: 7px; }
 
 
 /* Orbit catalogue */
-#all-orbits { height: 37px; color: var(--green); }
+#all-orbits, #copy-link { height: 37px; color: var(--green); }
+#manual-copy { width: min(475px,94vw); }
+#close-copy { font-size: 22px; }
+#share-url { display: block; margin-top: 14px; padding: 10px; background: #f6f8f5; border: 1px solid var(--line); border-radius: 6px; width: 100%; font: 16px var(--mono); }
 body:has(#summary[open]) { overflow: hidden; }
 #summary {
   width: min(1280px,96vw);
@@ -402,7 +405,7 @@ body:has(#summary[open]) { overflow: hidden; }
 }
 @media(max-width:600px) {
   .intro .actions { gap: 4px; }
-  #save-btn, #all-orbits, .intro .quiet { padding-inline: 7px; gap: 4px; font-size: 12px; }
+  #save-btn, #all-orbits, #copy-link, .intro .quiet { padding-inline: 7px; gap: 4px; font-size: 12px; }
   #summary { max-height: 95dvh; }
   #summary .card-head { gap: 7px; padding: 12px; }
   #summary-title { font-size: 23px; gap: 4px 10px; }
@@ -416,9 +419,14 @@ body:has(#summary[open]) { overflow: hidden; }
   #summary tr > :first-child { min-width: 38px; }
   #summary tbody td:first-child { padding-inline: 5px; }
 }
-@media(max-width:385px) {
+@media(max-width:475px) {
+  .reset-target { display: none; }
+}
+@media(max-width:405px) {
   .intro .actions button svg:not(.small) { display: none; }
-  #save-btn, #all-orbits, .intro .quiet { padding-inline: 5px; }
+  #save-btn, #all-orbits, #copy-link, .intro .quiet { padding-inline: 5px; }
+}
+@media(max-width:385px) {
   #summary-caption { display: none; }
   #locate-orbit { font-size: 11px; padding: 2px; gap: 3px; }
 }

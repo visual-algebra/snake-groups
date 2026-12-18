@@ -343,7 +343,10 @@ dialog p, .key { font-size: 14px; line-height: 1.55; margin-top: 7px; }
 
 
 /* Orbit catalogue */
-#all-orbits { height: 37px; color: var(--green); }
+#all-orbits, #copy-link { height: 37px; color: var(--green); }
+#manual-copy { width: min(475px,94vw); }
+#close-copy { font-size: 22px; }
+#share-url { display: block; margin-top: 14px; padding: 10px; background: #f6f8f5; border: 1px solid var(--line); border-radius: 6px; width: 100%; font: 16px var(--mono); }
 body:has(#summary[open]) { overflow: hidden; }
 #summary {
   width: min(1280px,96vw);
@@ -412,7 +415,7 @@ body:has(#summary[open]) { overflow: hidden; }
 }
 @media(max-width:600px) {
   .intro .actions { gap: 4px; }
-  #save-btn, #all-orbits, .intro .quiet { padding-inline: 7px; gap: 4px; font-size: 12px; }
+  #save-btn, #all-orbits, #copy-link, .intro .quiet { padding-inline: 7px; gap: 4px; font-size: 12px; }
   #summary { max-height: 95dvh; }
   #summary .card-head { gap: 7px; padding: 12px; }
   #summary-title { font-size: 23px; gap: 4px 10px; }
@@ -426,9 +429,14 @@ body:has(#summary[open]) { overflow: hidden; }
   #summary tr > :first-child { min-width: 38px; }
   #summary tbody td:first-child { padding-inline: 5px; }
 }
-@media(max-width:385px) {
+@media(max-width:475px) {
+  .reset-target { display: none; }
+}
+@media(max-width:405px) {
   .intro .actions button svg:not(.small) { display: none; }
-  #save-btn, #all-orbits, .intro .quiet { padding-inline: 5px; }
+  #save-btn, #all-orbits, #copy-link, .intro .quiet { padding-inline: 5px; }
+}
+@media(max-width:385px) {
   #summary-caption { display: none; }
   #locate-orbit { font-size: 11px; padding: 2px; gap: 3px; }
 }
@@ -525,6 +533,7 @@ button.def-info:is(:hover,[aria-describedby]), #summary thead .def-info[aria-des
     <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
     <symbol id="shrink" viewBox="0 0 24 24"><path d="M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6"/></symbol>
     <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="chain" viewBox="0 0 24 24"><path d="M10 14l4-4M9 7l3-3a5.65 5.65 0 0 1 8 8l-3 3M15 17l-3 3a5.65 5.65 0 0 1-8-8l3-3"/></symbol>
     <symbol id="table-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M10 9v11"/></symbol>
     <symbol id="paper" viewBox="0 0 24 24"><path d="M4 3h10l5 5v13H4zM14 3v6h5M8 12h7M8 16h6"/></symbol>
     <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8c-.8.3-1 .9-1 2M12 17h.01"/></symbol>
@@ -546,8 +555,9 @@ button.def-info:is(:hover,[aria-describedby]), #summary thead .def-info[aria-des
         <p id="description">Explore the orbits of independent sets under toggling on a cycle.</p>
       </div>
       <div class="actions">
-        <button class="quiet" id="reset-fig"><svg><use href="#reset"/></svg>Reset to Figure 2</button>
+        <button class="quiet" id="reset-fig" aria-label="Reset to Figure 2"><svg><use href="#reset"/></svg><span>Reset<span class="reset-target"> to Figure 2</span></span></button>
         <button id="all-orbits" aria-haspopup="dialog" aria-controls="summary"><svg><use href="#table-icon"/></svg>All orbits</button>
+        <button id="copy-link" title="Copy a link to the current view"><svg aria-hidden="true"><use href="#chain"/></svg>Copy link</button>
         <div class="anchor">
           <button class="primary" id="save-btn" aria-expanded="false" aria-controls="exports"><svg><use href="#save"/></svg>Export<svg class="small"><use href="#down"/></svg></button>
           <div class="popover" id="exports" hidden>
@@ -703,10 +713,17 @@ button.def-info:is(:hover,[aria-describedby]), #summary thead .def-info[aria-des
     </div>
   </dialog>
 
+  <dialog id="manual-copy" aria-labelledby="copy-title">
+    <div class="card-head"><h2 id="copy-title">Copy link</h2><button id="close-copy" class="square" aria-label="Close copy link">×</button></div>
+    <p id="copy-help">Your browser couldn’t copy automatically. Copy the selected link to share this view.</p>
+    <input type="text" id="share-url" readonly aria-label="Link to this view" aria-describedby="copy-help">
+  </dialog>
+
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="card-head"><h2 id="guide-title">Quick guide</h2><button class="square" id="close-guide" aria-label="Close guide">×</button></div>
     <p>Hover over a dotted term or focus it with Tab for a definition. Click or tap to keep it open. Tap elsewhere or press Escape to dismiss it. In <b>All orbits</b>, use the question marks beside the headings.</p>
     <h3>Follow an orbit</h3>
+    <p><b>Copy link</b> saves the current view in a web address. It includes the starting row, distance, selected row, highlight and trace, scroll periods, table frequency, zoom, ribbons, scale position and fibers. Even in the offline edition the link opens the public app.</p>
     <p>Distance <i>d</i> joins any two vertices at most <i>d</i> steps apart around the cycle. There must be at least <i>d</i> zeros between consecutive 1s, including across the ends. The largest available distance joins every pair of vertices.</p>
     <button id="photo-example">Try the 45-row distance-2 example</button>
     <p>Each row represents an independent set on the cycle. A 1 means that the vertex is occupied. To obtain the next row, toggle vertices 1 through <i>n</i> in order. Remove occupied vertices and add an unoccupied vertex only if its neighbors are unoccupied at that step.</p>
@@ -1527,6 +1544,73 @@ const OrbitSummary = (() => {
 })();
 </script>
 <script>
+// A snapshot goes after # on the public URL. This also lets someone using
+// the portable edition share a view without exposing a local file path.
+(function(root) {
+  'use strict';
+  const site='https://visual-algebra.github.io/snake-groups/';
+
+  function link({start,distance,closed,periods,k,highlight,ribbons,fibers,scaleStart,selected,trace,zoom}) {
+    const p=new URLSearchParams({x:start,d:distance});
+    if(closed) p.set('view','table');
+    if(closed || k!==1) p.set('k',k);
+    if(periods!==1) p.set('periods',periods);
+    if(highlight!=='none') p.set('highlight',highlight);
+    if(!ribbons) p.set('ribbons','0');
+    if(fibers) p.set('fibers','1');
+    // Tape positions are one-based in the UI, while row numbers start at 0.
+    if(scaleStart!==null) p.set('scale',scaleStart+1);
+    if(trace!==null) p.set('trace',trace+1);
+    if(selected) p.set('row',selected);
+    if(zoom!==100) p.set('zoom',zoom);
+    return site+'#'+p;
+  }
+
+  function read(hash, math) {
+    if(hash.length>1024) return null;
+    const p=new URLSearchParams(hash.slice(1));
+    const start=p.get('x') || '';
+    if(!/^[01]{3,29}$/.test(start)) return null;
+    const number=(key,initial,lo,hi)=>{
+      if(!p.has(key)) return initial;
+      const v=p.get(key);
+      return /^\d+$/.test(v) && +v>=lo && +v<=hi ? +v : NaN;
+    };
+    const distance=number('d',1,1,Math.floor(start.length/2));
+    const mode=p.get('view') ?? 'scroll';
+    const highlight=p.get('highlight') ?? 'none';
+    const k=number('k',1,1,1000);
+    const periods=number('periods',1,1,1000);
+    const zoom=number('zoom',100,60,180);
+    const ribbons=number('ribbons',1,0,1), fibers=number('fibers',0,0,1);
+    if(![distance,k,periods,zoom,ribbons,fibers].every(Number.isInteger) || zoom%10 ||
+       !['scroll','table'].includes(mode) || !['none','s','c','both'].includes(highlight)) return null;
+    const graph=math.cycle(start.length,distance);
+    if(!graph.isIndependent(start)) return null;
+
+    // Validate against the actual orbit, including automatic extra periods
+    // for a scale whose endpoint would otherwise be outside the scroll.
+    const s=math.analyze(graph.orbit(start),distance);
+    const closed=mode==='table';
+    const position=number('scale',0,1,(closed?k:1000)*s.tape.length);
+    if(!Number.isInteger(position)) return null;
+    const scaleStart=position ? position-1 : null;
+    const copies=closed ? k : Math.max(periods,position ? math.scaleWindow(s,scaleStart).periods : 1);
+    const selected=number('row',0,0,copies*s.period-1);
+    const live=number('trace',0,1,copies*s.tape.length);
+    if(!Number.isInteger(selected) || !Number.isInteger(live)) return null;
+    const trace=live ? live-1 : null;
+    if(live && (position || (!fibers && highlight==='none') || !s.live(trace))) return null;
+    return {start,distance,closed,periods,k,highlight,ribbons:!!ribbons,fibers:!!fibers,
+      scaleStart,selected,trace,zoom};
+  }
+
+  const api={link,read};
+  if(typeof module!=='undefined' && module.exports) module.exports=api;
+  else root.ScrollShare=api;
+})(globalThis);
+</script>
+<script>
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -1585,7 +1669,7 @@ const OrbitSummary = (() => {
 
   for (let n=3; n<=29; n++) $('vertices').add(new Option(n,n));
 
-  function changeGraph(n, distance, start) {
+  function changeGraph(n, distance, start, shared) {
     if (graph) lastStarts.set(graph.n+'-'+graph.distance,scroll.rows[0]);
     const max=Math.floor(n/2);
     const d=Math.min(distance,max);
@@ -1604,17 +1688,17 @@ const OrbitSummary = (() => {
     start ??= lastStarts.get(n+'-'+d);
     if(!start && n===13 && d===2) start=photo;
     if(!start && scroll && graph.isIndependent(scroll.rows[0])) start=scroll.rows[0];
-    setOrbit(start ? orbitOf(start) : 0, start);
+    setOrbit(start ? orbitOf(start) : 0, start, shared);
     if(distance>max) notify(`The largest distance on a cycle of ${n} vertices is ${max}.`);
   }
 
-  function setOrbit(id, start) {
+  function setOrbit(id, start, shared) {
     closeMenus();
     index = id;
     scroll = analyze(graph.orbit(start || catalogue[index].rep),graph.distance);
-    scaleStart = scroll.origin;
-    selected = showingScale() ? Math.floor(scaleStart/scroll.n) : 0;
-    trace = null;
+    scaleStart = shared?.scaleStart ?? scroll.origin;
+    selected = shared?.selected ?? (showingScale() ? Math.floor(scaleStart/scroll.n) : 0);
+    trace = shared?.trace ?? null;
     $('current').textContent = catalogue[index].rep;
     $('current').style.setProperty('--bits',scroll.n);
     $('rank').textContent = `${num(index+1)} of ${num(catalogue.length)}`;
@@ -1622,6 +1706,10 @@ const OrbitSummary = (() => {
     $('orbit-next').disabled = index===catalogue.length-1;
     $('orbit').title = `Representative ${catalogue[index].rep}. First row ${scroll.rows[0]}`;
     render(true);
+    if(shared) {
+      const entry=trace ?? shared.scaleStart;
+      plot.reveal(selected,entry===null ? undefined : entry%scroll.n);
+    }
   }
 
   function pick(row, col) {
@@ -2019,7 +2107,7 @@ const OrbitSummary = (() => {
   document.addEventListener('pointerdown',e=>{ if(!e.target.closest('.anchor')) closeMenus(); });
   document.addEventListener('focusin',e=>{ if(!e.target.closest('.anchor')) closeMenus(); });
   document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||$('guide').open||$('summary').open) return;
+    if(e.key!=='Escape'||document.querySelector('dialog[open]')) return;
     if(!$('picker').hidden) { closeMenus(); $('orbit').focus(); }
     else if(!$('exports').hidden) { closeMenus(); $('save-btn').focus(); }
     else if(document.body.classList.contains('expanded')) expand(false);
@@ -2063,7 +2151,44 @@ const OrbitSummary = (() => {
     }
     download(JSON.stringify(result,null,2),'json','application/json');
   };
-  reset();
+  $('copy-link').onclick=async()=>{
+    const url=ScrollShare.link({
+      start:scroll.rows[0],distance:scroll.distance,closed,periods,k,highlight,zoom,selected,trace,
+      ribbons:$('ribbons').checked,fibers:view.fibers,scaleStart:view.window?.start ?? null
+    });
+    try {
+      await navigator.clipboard.writeText(url);
+      notify('Link copied');
+    } catch {
+      $('share-url').value=url;
+      $('manual-copy').showModal();
+      $('share-url').focus();
+      $('share-url').select();
+    }
+  };
+  $('share-url').onclick=()=>$('share-url').select();
+  $('close-copy').onclick=()=>$('manual-copy').close();
+
+  function loadLink() {
+    if(!location.hash) return reset();
+    const state=ScrollShare.read(location.hash,SnakeMath);
+    if(!state) {
+      reset();
+      notify('Unable to open this link. Showing Figure 2.');
+      return;
+    }
+    ({closed,periods,k,zoom,highlight}=state);
+    document.querySelector(`[name=highlight][value="${highlight}"]`).checked=true;
+    $('show-scale').checked=state.scaleStart!==null;
+    $('show-fibers').checked=state.fibers;
+    $('ribbons').checked=state.ribbons;
+    changeGraph(state.start.length,state.distance,state.start,state);
+  }
+  window.addEventListener('hashchange',()=>{
+    document.querySelector('dialog[open]')?.close();
+    loadLink();
+  });
+  loadLink();
 })();
 </script>
 </body>
