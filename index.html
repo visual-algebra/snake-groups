@@ -35,8 +35,8 @@
     .va-footer .va-links { display: inline; color: inherit; font: inherit; padding: 0; margin: 0; background: none }
     .va-footer .va-links a + a { border-left: 1px solid #afc2bf; padding-left: 10px; margin-left: 10px }
     .va-footer small { flex-basis: 100%; font-size: 12px }
-    .va-footer .va-paper { flex-basis: 100% }
-    .va-footer .va-paper span { display: block }
+    .va-paper { margin-top: 9px; font-size: 13px; color: var(--muted) }
+    .va-paper span { display: block }
     @media(max-width: 860px) {
       .va-footer { justify-content: center; text-align: center }
       .va-footer strong { display: block }
@@ -61,7 +61,7 @@
   </svg>
   <header>
     <div class="bar wrap">
-      <div class="brand"><span aria-hidden="true"><i></i><i></i></span>Visual Algebra</div>
+      <a class="brand" style="text-decoration:none" href="https://visual-algebra.github.io/"><span aria-hidden="true"><i></i><i></i></span>Visual Algebra</a>
       <nav>
         <a href="https://arxiv.org/pdf/2305.07627" target="_blank" rel="noopener"><svg><use href="#paper"/></svg>Paper ↗</a>
         <button class="quiet" id="help"><svg><use href="#question"/></svg>Quick guide</button>
@@ -73,6 +73,10 @@
       <div>
         <h1>Snakes and ouroboroi</h1>
         <p id="description">Explore the orbits of independent sets under toggling on a cycle.</p>
+        <div class="va-paper">
+          <a href="https://arxiv.org/abs/2305.07627" target="_blank" rel="noopener">Torsors and Tilings from Toric Toggling ↗</a>
+          <span>Colin Defant, Michael Joseph, Matthew Macauley &amp; Alex McDonough</span>
+        </div>
       </div>
       <div class="actions">
         <button class="quiet" id="reset-fig" aria-label="Reset to Figure 2"><svg><use href="#reset"/></svg><span>Reset<span class="reset-target"> to Figure 2</span></span></button>
@@ -201,10 +205,7 @@
       <section id="merge" class="panel" hidden></section>
     </div>
     <footer class="va-footer">
-    <div class="va-paper">
-      <a href="https://arxiv.org/abs/2305.07627" target="_blank" rel="noopener">Torsors and Tilings from Toric Toggling ↗</a>
-      <span>Colin Defant, Michael Joseph, Matthew Macauley &amp; Alex McDonough</span>
-    </div><div class="va-links"><a href="https://www.math.clemson.edu/~macaule/" target="_blank" rel="noopener noreferrer">Matthew Macauley</a><a href="https://www.clemson.edu/science/academics/departments/mathstat/" target="_blank" rel="noopener noreferrer">Clemson University</a></div>
+    <div class="va-links"><a href="https://www.math.clemson.edu/~macaule/" target="_blank" rel="noopener noreferrer">Matthew Macauley</a><a href="https://www.clemson.edu/science/academics/departments/mathstat/" target="_blank" rel="noopener noreferrer">Clemson University</a></div>
     <nav class="va-links" aria-label="Visual Algebra resources"><strong>Visual Algebra:</strong> <a href="https://www.math.clemson.edu/~macaule/visualalgebra/index.html" target="_blank" rel="noopener noreferrer">Book</a><a href="https://www.math.clemson.edu/~macaule/visualalgebra/index.html" target="_blank" rel="noopener noreferrer">Course materials</a><a href="https://visual-algebra.github.io/" target="_blank" rel="noopener noreferrer">Apps</a><a href="https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html" target="_blank" rel="noopener noreferrer">Videos</a></nav>
   </footer>
   </main>
