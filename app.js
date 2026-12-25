@@ -1,5 +1,15 @@
 (function () {
   'use strict';
+  // Use the same fixed content as the example chooser.
+  const exampleNote=document.getElementById('va-example');
+  function showExample(title,description){
+    exampleNote.hidden=!title;
+    exampleNote.firstElementChild.innerHTML=title?'<strong>'+title+'</strong> '+description:'';
+  }
+  exampleNote.querySelector('button').addEventListener('click',event=>{
+    event.stopPropagation();
+    showExample();
+  });
   const $ = id => document.getElementById(id);
   const define=Definitions.term;
   document.querySelectorAll('.overlays [data-preview]').forEach(label=>{
@@ -80,6 +90,7 @@
   }
 
   function setOrbit(id, start, shared) {
+    showExample();
     closeMenus();
     index = id;
     scroll = analyze(graph.orbit(start || catalogue[index].rep),graph.distance);
@@ -342,6 +353,8 @@
     document.querySelector('[value=both]').checked=true;
     $('show-scale').checked=$('show-fibers').checked=false;
     changeGraph(13,2,photo);
+    showExample('45-row distance-2 example','Follow the highlighted paths. How many rows pass before the starting row repeats?');
+    window.scrollTo(0,0);
   };
   $('orbit-next').onclick=()=>setOrbit(index+1);
   $('orbit-prev').onclick=()=>setOrbit(index-1);

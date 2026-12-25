@@ -512,3 +512,16 @@ button.def-info:is(:hover,[aria-describedby]), #summary thead .def-info[aria-des
   .field>button.term { font-size: 12px; }
   .overlays { column-gap: 7px; }
 }
+
+/* Example instructions stay outside the interactive diagrams. */
+#va-example[hidden]{display:none}
+#va-example{box-sizing:border-box;display:flex;align-items:center;gap:16px;width:min(92%,1200px);margin:16px auto 0;padding:10px 12px 10px 18px;border:1px solid #b8dcd3;border-left:4px solid #13786a;border-radius:10px;background:#edf8f5;color:#203e44;font:15px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+#va-example>div{flex:1;min-width:0}
+#va-example strong{color:#09574f;margin-right:.65em}
+#va-example button{flex:none;display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:#09574f;font:24px/1 system-ui;cursor:pointer}
+#va-example button:hover{background:#d4ede6}
+#va-example button:focus-visible{outline:3px solid #13786a}
+@media(max-width:700px){
+  #va-example{margin-top:10px;padding:8px 6px 8px 12px;align-items:flex-start;gap:4px;font-size:14px}
+  #va-example strong{display:block;margin:0 0 2px}
+}
